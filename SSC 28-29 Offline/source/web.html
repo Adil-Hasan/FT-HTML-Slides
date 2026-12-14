@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSC'28 &amp; SSC'29 অফলাইন ব্যাচ</title>
+<style>
+@font-face{font-family:Ador;src:url(__FONT_BI__);font-weight:700;font-style:italic}
+@font-face{font-family:Ador;src:url(__FONT_B__);font-weight:700;font-style:normal}
+:root{--y:#ffe81a;--w:#fff;--ink:#0f3a2a;--soft:rgba(255,255,255,.32)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{touch-action:none;-webkit-tap-highlight-color:transparent;height:100%;overflow:hidden;background:#081f18;color:var(--w);font-family:Ador,sans-serif;font-weight:700;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;overflow:hidden}
+#world{position:absolute;inset:0;background:#081f18;isolation:isolate}
+#burst{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.scene{position:absolute;inset:0;overflow:hidden;background:url(__BOARD__) center/cover;visibility:hidden}
+.scene>*{position:absolute}
+h1,h2{font-style:italic;line-height:1.15;white-space:nowrap}
+.head{left:0;right:0;top:44px;text-align:center}
+.kick{display:inline-block;font-size:23px;color:var(--ink);background:var(--y);padding:4px 20px 2px;border-radius:40px;transform:rotate(-1.5deg)}
+.head h2{font-size:66px;margin-top:6px}
+.scrib{display:block;margin:-6px auto 0;width:330px;height:22px;fill:none;stroke:var(--y);stroke-width:5;stroke-linecap:round;stroke-dasharray:700;stroke-dashoffset:700}
+.live .scrib{animation:draw 1s .7s forwards}
+/* entrance helpers */
+.in{opacity:0}
+.live .in{animation:var(--fx,rise) .8s cubic-bezier(.2,.8,.25,1) calc(var(--d,0s) + var(--t0,0s)) both}
+@keyframes rise{from{opacity:0;translate:0 46px}to{opacity:1;translate:0 0}}
+@keyframes pop{0%{opacity:0;scale:.5}65%{opacity:1;scale:1.07}100%{opacity:1;scale:1}}
+@keyframes slideL{from{opacity:0;translate:260px 0}to{opacity:1;translate:0 0}}
+@keyframes wipe{from{opacity:.3;clip-path:inset(-20% 100% -20% 0)}to{opacity:1;clip-path:inset(-20% -6% -20% 0)}}
+@keyframes drop{0%{opacity:0;translate:0 -240px}60%{opacity:1;translate:0 14px}100%{opacity:1;translate:0 0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes bob{50%{translate:0 -12px}}
+.pin{width:1em;height:1.25em;vertical-align:-.2em;fill:#ff5a45}
+.card{background:#fff;color:var(--ink);border-radius:22px;box-shadow:0 22px 44px rgba(0,0,0,.4)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:4px solid var(--y);outline-offset:4px}
+/* hero */
+.stamp{left:110px;top:74px;font-size:30px;border:4px dashed var(--y);color:var(--y);padding:8px 26px 4px;border-radius:14px;rotate:-3deg}
+.big{left:100px;font-size:186px;font-style:italic;line-height:1.05;white-space:nowrap;text-shadow:0 10px 30px rgba(0,0,0,.3)}
+.tag{left:112px;top:560px;font-size:42px;font-style:italic;white-space:nowrap}
+.where{left:108px;top:645px;display:flex;align-items:center;gap:18px;padding:16px 34px 12px;font-size:40px;white-space:nowrap}
+.where .pin{font-size:48px;animation:bob 1.6s ease-in-out infinite}
+.where small{display:block;font-size:21px;color:#557a69}
+.ring{left:850px;top:80px;width:760px;height:760px;fill:none;stroke:var(--soft);stroke-width:7;stroke-linecap:round;stroke-dasharray:2400;stroke-dashoffset:2400}
+.live .ring{animation:draw 1.8s .3s ease-out forwards}
+.teacher{display:block;pointer-events:none}
+.wm{display:block}
+/* location */
+.route{left:0;top:200px;width:1600px;height:400px}
+.route path{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-dasharray:4 26;opacity:.7}
+.stop{width:250px;text-align:center;font-size:44px;font-style:italic;white-space:nowrap}
+.stop i{display:block;width:30px;height:30px;border-radius:50%;background:var(--y);box-shadow:0 0 0 10px rgba(255,232,26,.25);margin:0 auto 26px}
+.stop small{display:block;font-size:23px;font-style:normal;color:#bfe0d0}
+.walker{left:0;top:200px;font-size:84px;offset-path:path("M180 250 C330 60 450 80 600 170 S820 360 980 260 S1220 40 1390 150");offset-rotate:0deg;offset-anchor:50% 100%;offset-distance:0%}
+.walker .pin{display:block;filter:drop-shadow(0 10px 8px rgba(0,0,0,.4))}
+.live .walker{animation:walk 2.4s .5s cubic-bezier(.45,0,.3,1) forwards,bob 1.4s 3s ease-in-out infinite}
+@keyframes walk{to{offset-distance:100%}}
+.addr{left:230px;width:1140px;top:620px;padding:30px 40px;display:flex;gap:30px;align-items:center}
+.addr .pin{font-size:96px;flex:none}
+.addr b{display:block;font-size:44px;font-style:italic;white-space:nowrap}
+.addr small{font-size:27px;color:#557a69}
+/* classroom */
+.polaroid{width:450px;height:620px;top:200px;background:#fbfaf5;padding:16px 16px 70px;box-shadow:0 30px 50px rgba(0,0,0,.45);color:var(--ink);text-align:center;font-style:italic;font-size:31px;cursor:zoom-in;rotate:var(--r);transition:transform .7s cubic-bezier(.2,.8,.25,1),box-shadow .7s}
+.polaroid .ph{display:block;width:100%;height:534px;overflow:hidden}
+.polaroid img{width:100%;height:100%;object-fit:cover;display:block}
+.live .polaroid img{animation:ken 14s ease-in-out infinite alternate}
+@keyframes ken{from{scale:1}to{scale:1.13}}
+.polaroid::before{content:"";position:absolute;left:150px;top:-22px;width:150px;height:46px;background:rgba(255,232,26,.72);rotate:-3deg}
+.polaroid span{display:block;padding-top:12px;white-space:nowrap}
+.polaroid.zoom{z-index:5;rotate:0deg;transform:translate(var(--tx),-52px) scale(1.24)}
+.side{left:90px;top:320px;width:420px}
+.side p{font-size:44px;font-style:italic;line-height:1.35;margin-bottom:34px}
+.side em{color:var(--y)}
+.chip{display:inline-flex;align-items:center;gap:12px;border:3px solid var(--y);border-radius:50px;padding:10px 26px 6px;font-size:30px;white-space:nowrap}
+/* routine */
+.tabs{left:0;right:0;top:196px;display:flex;justify-content:center;gap:18px}
+.tabs button,.seg button{font-size:30px;padding:10px 34px 6px;border:3px solid var(--soft);border-radius:50px;transition:background .3s,color .3s,border-color .3s;white-space:nowrap}
+.tabs button.on,.seg button.on{background:var(--y);color:var(--ink);border-color:var(--y)}
+.week{left:80px;top:290px;width:1440px;display:grid;grid-template-columns:270px repeat(6,1fr);gap:14px;perspective:1200px}
+.week .day{font-size:34px;font-style:italic;text-align:center;color:var(--y)}
+.week .slot{display:flex;flex-direction:column;justify-content:center;font-size:25px;line-height:1.3;white-space:nowrap}
+.week .slot b{font-size:31px;font-style:italic}
+.tile{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:16px;font-size:30px;font-style:italic;line-height:1.15;animation:flip .7s cubic-bezier(.2,.8,.25,1) var(--d) both;white-space:nowrap}
+.tile.pcb{background:var(--y);color:var(--ink)}
+.tile.math{background:#fff;color:var(--ink)}
+.tile.eng{border:4px solid var(--y);color:var(--y)}
+.tile.bn{border:4px solid #fff;background:rgba(255,255,255,.14);font-size:26px}
+.tile.none{border:3px dashed rgba(255,255,255,.18)}
+@keyframes flip{from{opacity:0;transform:rotateX(-100deg)}to{opacity:1;transform:none}}
+.note{left:0;right:0;top:770px;text-align:center;font-size:27px;color:#cfe8db}
+/* admission ticket */
+.ticketwrap{left:250px;top:240px;width:1100px;height:500px;perspective:1600px}
+.ticket{width:100%;height:100%;display:flex;color:var(--ink);transform-style:preserve-3d;filter:drop-shadow(0 34px 34px rgba(0,0,0,.45));transform:rotateX(calc(var(--my,0)*-14deg)) rotateY(calc(var(--mx,0)*20deg));transition:transform .25s ease-out}
+.live .ticket{animation:ticket 1.3s cubic-bezier(.2,.8,.25,1) .3s backwards,drift 7s ease-in-out 1.6s infinite}
+@keyframes drift{0%,100%{rotate:0 1 0 0deg}25%{rotate:0 1 0 9deg}75%{rotate:0 1 0 -9deg}}
+@keyframes ticket{from{opacity:0;transform:rotateY(-180deg) scale(.5)}}
+.ticket .main{flex:1;background:#fff;border-radius:34px 0 0 34px;padding:40px 0 0;text-align:center;-webkit-mask:radial-gradient(circle 34px at 100% 0,#0000 98%,#000) 100% 0/100% 51% no-repeat,radial-gradient(circle 34px at 100% 100%,#0000 98%,#000) 100% 100%/100% 51% no-repeat;mask:radial-gradient(circle 34px at 100% 0,#0000 98%,#000) 100% 0/100% 51% no-repeat,radial-gradient(circle 34px at 100% 100%,#0000 98%,#000) 100% 100%/100% 51% no-repeat}
+.ticket .main b{display:block;font-size:54px;font-style:italic}
+.ticket .main small{display:block;font-size:30px;color:#557a69;margin-top:4px}
+.ticket .stub{width:300px;background:var(--y);border-radius:0 34px 34px 0;border-left:6px dashed var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:34px;font-style:italic;text-align:center;-webkit-mask:radial-gradient(circle 34px at 0 0,#0000 98%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 34px at 0 100%,#0000 98%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 34px at 0 0,#0000 98%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 34px at 0 100%,#0000 98%,#000) 0 100%/100% 51% no-repeat}
+.ticket .stub img{width:170px}
+.odo{padding:0 .08em;display:inline-flex;justify-content:center;font-style:italic;line-height:1.2;height:1.2em;overflow:hidden;white-space:pre}
+.odo .col{display:block;height:1.2em;transition:width 1s}
+.odo .col>span{display:flex;flex-direction:column;align-items:center;transition:transform 1.3s cubic-bezier(.2,.75,.2,1)}
+.odo .col>span>i{font-style:italic;height:1.2em;display:block;text-align:center;padding:0}
+.odo .sym{display:block;padding:0}.odo .sym+.sym{margin-left:-.07em}
+.ticket .odo{font-size:220px;margin-top:6px}
+/* plan cards */
+.plan{top:230px;width:640px;height:580px;perspective:1600px;text-align:center;cursor:pointer}
+.plan .face{position:absolute;inset:0;border-radius:36px;transform:rotateX(calc(var(--my,0)*-8deg)) rotateY(calc(var(--mx,0)*14deg));transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .3s}
+.plan.a .face{border:5px solid #fff;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03));box-shadow:0 30px 50px rgba(0,0,0,.3)}
+.plan.b .face{border:5px solid var(--y);background:linear-gradient(160deg,rgba(255,232,26,.2),rgba(255,232,26,.02));box-shadow:0 30px 50px rgba(0,0,0,.3)}
+.live .plan .face{animation:drift 7s ease-in-out 1s infinite}
+.live .plan.b .face{animation-delay:-2.5s}
+.plan:hover .face{box-shadow:0 40px 80px rgba(0,0,0,.55)}
+.plan .face>*{position:absolute}
+.plan .letter{left:30px;top:24px;font-size:28px;background:#fff;color:var(--ink);padding:6px 22px 2px;border-radius:30px;font-style:normal}
+.plan.b .letter{background:var(--y)}
+.plan h3{left:0;right:0;top:86px;font-size:72px;font-style:italic;white-space:nowrap;transform:translateZ(60px)}
+.plan.b h3{color:var(--y)}
+.plan p{left:0;right:0;bottom:36px;font-size:31px;white-space:nowrap}
+.plan .art{left:0;right:0;top:200px;height:280px;transform-style:preserve-3d;pointer-events:none}
+.plan .art img{position:absolute;filter:drop-shadow(0 20px 16px rgba(0,0,0,.4))}
+/* 3D books */
+.book3d{position:absolute;perspective:1500px;transform-style:preserve-3d}
+.cube{position:absolute;left:calc(50% - var(--w)/2);top:calc(50% - var(--h)/2);width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateY(32deg)}
+.live .cube{animation:sway 6s ease-in-out var(--d,0s) infinite}
+@keyframes sway{0%,100%{transform:rotateY(34deg)}50%{transform:rotateY(-18deg)}}
+.f{position:absolute;display:block;backface-visibility:hidden;left:50%;top:50%}
+.f.front,.f.back{width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2)}
+.f.front{transform:translateZ(calc(var(--t)/2))}
+.f.back{transform:rotateY(180deg) translateZ(calc(var(--t)/2))}
+.f.spine,.f.pages{width:var(--t);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--t)/-2)}
+.f.spine{transform:rotateY(-90deg) translateZ(calc(var(--w)/2));filter:brightness(.82)}
+.f.pages{transform:rotateY(90deg) translateZ(calc(var(--w)/2 - 2px));background:repeating-linear-gradient(90deg,#f6f2e8 0 2px,#cfc8b8 2px 3px)}
+.f.top,.f.bottom{width:var(--w);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--w)/-2);background:repeating-linear-gradient(0deg,#f6f2e8 0 2px,#cfc8b8 2px 3px)}
+.f.top{transform:rotateX(90deg) translateZ(calc(var(--h)/2 - 2px))}
+.f.bottom{transform:rotateX(-90deg) translateZ(calc(var(--h)/2 - 2px))}
+.spin3d{animation:turn 7s ease-in-out infinite}
+@keyframes turn{0%,100%{transform:rotateY(-30deg)}50%{transform:rotateY(30deg)}}
+.penfly{animation:penfly 4s ease-in-out infinite}
+@keyframes penfly{0%,100%{transform:rotate(-58deg) rotateX(0)}50%{transform:rotate(-50deg) rotateX(40deg) translateY(-14px)}}
+canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px 16px rgba(0,0,0,.35))}
+/* gift shelf */
+.spot{top:240px;width:296px;height:520px;text-align:center;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.25,1)}
+.spot .halo{position:absolute;left:0;right:0;top:20px;height:380px;background:radial-gradient(closest-side,rgba(255,255,255,.34),rgba(255,255,255,0));transition:scale .4s}
+.spot .obj{position:absolute;left:8px;right:8px;top:40px;height:340px;display:flex;align-items:center;justify-content:center;perspective:1200px}
+.spot .obj>img{max-width:100%;max-height:100%;filter:drop-shadow(0 22px 18px rgba(0,0,0,.45))}
+.spot .plinth{position:absolute;left:38px;right:38px;top:400px;height:26px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(9px)}
+.spot b{position:absolute;left:0;right:0;top:440px;font-size:40px;font-style:italic;color:var(--y);white-space:nowrap}
+.spot.big1{transform:translateY(-20px) scale(1.14);z-index:3}
+.spot.big1 .halo{scale:1.25}
+@media (hover:hover){.spot:hover{transform:translateY(-20px) scale(1.14);z-index:3}.spot:hover .halo{scale:1.25}}
+/* builder */
+.head.tight{top:22px}.head.tight h2{font-size:52px}
+.seg{left:0;right:0;top:150px;display:flex;justify-content:center;gap:16px}
+.list{left:70px;top:250px;width:520px;display:flex;flex-direction:column;gap:14px}
+.list button{display:flex;justify-content:space-between;align-items:center;gap:14px;height:96px;padding:6px 28px 0;border-radius:20px;background:rgba(255,255,255,.09);font-size:31px;text-align:left;transition:background .3s,color .3s,translate .3s;white-space:nowrap}
+.list button b{font-size:42px;font-style:italic;color:var(--y)}
+.list button.on{background:#fff;color:var(--ink);translate:22px 0;box-shadow:0 16px 30px rgba(0,0,0,.35)}
+.list button.on b{color:var(--ink)}
+.list .odo{font-size:42px}
+.desk{left:660px;top:232px;width:880px;height:590px;border-radius:34px;background:radial-gradient(ellipse at 50% 70%,rgba(255,255,255,.17),rgba(255,255,255,.04) 70%);border:3px solid var(--soft)}
+.desk>*{position:absolute}
+.price{left:0;right:0;top:4px;text-align:center;color:var(--y)}
+.price .odo{font-size:132px}
+.pname{left:0;right:0;top:162px;text-align:center;font-size:30px;white-space:nowrap}
+.items{left:10px;right:10px;top:208px;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 14px}
+.item{width:154px;height:176px;text-align:center;animation:drop .75s cubic-bezier(.3,.8,.3,1) var(--d) both}
+.item .pic{height:136px;display:flex;align-items:center;justify-content:center}
+.item img,.item canvas{max-width:100%;max-height:100%;filter:drop-shadow(0 14px 10px rgba(0,0,0,.4))}
+.item canvas.mini{width:150px;height:136px}
+.item span{display:block;font-size:22px;white-space:nowrap;padding-top:8px}
+.item em{font-style:normal;color:var(--y)}
+.shelfrow{width:100%;height:178px;display:flex;justify-content:center;gap:26px;align-items:center;animation:drop .75s cubic-bezier(.3,.8,.3,1) .1s both}
+.shelfrow .book3d{position:relative;width:124px;height:166px}
+.shelfrow .tagbook{display:flex;align-items:center;gap:14px;font-size:32px;color:var(--y);border:3px dashed var(--y);border-radius:20px;padding:20px 34px 14px}
+/* finale */
+.cta{left:110px;width:600px;cursor:pointer;transition:scale .3s;display:block}
+.cta img{width:100%;display:block}
+.cta:hover{scale:1.05}
+.addr2{left:142px;top:678px;width:760px;padding:22px 30px;display:flex;gap:22px;align-items:center}
+.addr2 .pin{font-size:70px;flex:none}
+.addr2 b{display:block;font-size:30px;font-style:italic;white-space:nowrap}
+.addr2 small{font-size:21px;color:#557a69}
+/* HUD */
+#loc{position:absolute;right:26px;top:24px;display:flex;align-items:center;gap:10px;padding:8px 22px 4px 16px;border-radius:40px;background:#fff;color:var(--ink);font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:opacity .4s,translate .4s}
+#brand{position:absolute;left:28px;top:22px;height:56px;z-index:4;transition:opacity .4s,translate .4s;pointer-events:none}
+#brand.hide{opacity:0;translate:0 -70px}
+#loc{z-index:4}
+#loc.hide{opacity:0;translate:0 -70px;pointer-events:none}
+#nav{position:absolute;left:50%;bottom:8px;translate:-50% 0;display:flex;gap:4px;padding:4px 8px;border-radius:40px;background:rgba(6,30,22,.72);white-space:nowrap;z-index:2}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#nav button{min-width:48px;height:48px;font-size:22px;padding:4px 15px 0;border-radius:30px;color:#bcd9cb;transition:background .3s,color .3s}
+#nav button.done{color:#fff}
+#nav button.on{background:var(--y);color:var(--ink)}
+#blank{position:absolute;inset:0;background:#000;z-index:9}
+#blank[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="pin" viewBox="0 0 24 30"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.4 12 30 12 30s12-9.600 12-18.300C24 5.2 18.600 0 12 0zm0 16.500a4.800 4.800 0 110-9.600 4.800 4.800 0 010 9.600z"/></symbol></svg>
+<main id="stage">
+<div id="world">
+
+<!-- 0 hero -->
+<section class="scene">
+  <svg class="ring" viewBox="0 0 760 760"><path d="M400 30C610 30 735 190 730 390S590 735 370 728 30 570 34 370 170 44 420 36"/></svg>
+  <div class="stamp in" style="--fx:pop;--d:.2s">অফলাইন ব্যাচ · ভর্তি চলছে</div>
+  <h1 class="big in" style="top:180px;color:var(--y);--fx:wipe;--d:.35s">SSC'28</h1>
+  <h1 class="big in" style="top:360px;--fx:wipe;--d:.65s">&amp; SSC'29</h1>
+  <p class="tag in" style="--d:1.1s">সরাসরি ক্লাসরুমে বসে পড়ো</p>
+  <div class="where card in" style="--fx:pop;--d:1.35s"><svg class="pin"><use href="#pin"/></svg><div>মিরপুর-১০, ঢাকা<small>পুরো কোর্সটি অফলাইন</small></div></div>
+  <img class="teacher in" data-a="teacher" alt="উপস্থাপক শিক্ষক" style="right:30px;top:120px;height:780px;--fx:slideL;--d:.4s">
+  <img class="wm in" data-a="hlogo_w" alt="Fahad's Tutorial" style="left:112px;top:772px;height:58px;--d:1.6s">
+</section>
+
+<!-- 1 location -->
+<section class="scene">
+  <header class="head"><span class="kick in">ঠিকানা</span><h2 class="in" style="--fx:wipe;--d:.15s">ক্লাস হবে কোথায়?</h2><svg class="scrib" viewBox="0 0 330 22"><path d="M6 14C90 4 210 4 324 10"/></svg></header>
+  <svg class="route" viewBox="0 0 1600 400"><path d="M180 250C330 60 450 80 600 170S820 360 980 260S1220 40 1390 150"/></svg>
+  <div class="stop in" style="left:55px;top:435px;--fx:pop;--d:.6s"><i></i>মিরপুর-১০<small>ঢাকা</small></div>
+  <div class="stop in" style="left:475px;top:355px;--fx:pop;--d:1.2s"><i></i>ব্লক সি</div>
+  <div class="stop in" style="left:855px;top:445px;--fx:pop;--d:1.8s"><i></i>রোড ৮</div>
+  <div class="stop in" style="left:1265px;top:335px;--fx:pop;--d:2.4s"><i></i>বাড়ি ৭<small>Fahad's Tutorial</small></div>
+  <div class="walker"><svg class="pin"><use href="#pin"/></svg></div>
+  <div class="addr card in" style="top:650px;--d:2.7s"><svg class="pin"><use href="#pin"/></svg><div><b>বাড়ি ৭, রোড ৮, ব্লক সি, মিরপুর-১০, ঢাকা-১২১৬</b><small>কোর্সের সব ক্লাস হবে এই ঠিকানায়, সামনাসামনি</small></div></div>
+</section>
+
+<!-- 2 classroom -->
+<section class="scene">
+  <header class="head"><span class="kick in">ক্লাসরুম</span><h2 class="in" style="--fx:wipe;--d:.15s">এই ক্লাসরুমেই দেখা হবে</h2><svg class="scrib" viewBox="0 0 330 22"><path d="M6 14C90 4 210 4 324 10"/></svg></header>
+  <div class="side in" style="--d:.5s"><p>অনলাইন নয়,<br><em>সামনে বসে</em> ক্লাস।<br>প্রশ্ন করো <em>সরাসরি।</em></p><span class="chip"><svg class="pin"><use href="#pin"/></svg>মিরপুর-১০ ক্যাম্পাস</span></div>
+  <figure class="polaroid in" style="left:570px;--r:-3.5deg;--tx:100px;--fx:drop;--d:.45s"><span class="ph"><img data-a="class1" alt="ক্লাসরুমে শিক্ষার্থীদের সাথে স্যারের সেলফি"></span><span>আমাদের ক্লাসরুম</span></figure>
+  <figure class="polaroid in" style="left:1070px;--r:3deg;--tx:-400px;--fx:drop;--d:.75s"><span class="ph"><img data-a="class2" alt="ভর্তি ক্লাসরুমে শিক্ষার্থীরা"></span><span>তোমার সিটটা এখানে</span></figure>
+</section>
+
+<!-- 3 routine -->
+<section class="scene">
+  <header class="head"><span class="kick in">রুটিন</span><h2 class="in" style="--fx:wipe;--d:.15s">সপ্তাহে কখন ক্লাস?</h2></header>
+  <div class="tabs in" style="--d:.35s"><button data-year="0">SSC'28 · দশম শ্রেণি</button><button data-year="1">SSC'29 · নবম শ্রেণি</button></div>
+  <div class="week" id="week"></div>
+  <p class="note" id="note"></p>
+</section>
+
+<!-- 4 admission -->
+<section class="scene">
+  <header class="head"><span class="kick in">ভর্তি</span><h2 class="in" style="--fx:wipe;--d:.15s">ভর্তি হতে কত?</h2><svg class="scrib" viewBox="0 0 330 22"><path d="M6 14C90 4 210 4 324 10"/></svg></header>
+  <div class="ticketwrap"><div class="ticket">
+    <div class="main"><b>ভর্তি ফি</b><div id="admit"></div><small>SSC'28 ও SSC'29 · অফলাইন ব্যাচ · মিরপুর-১০</small></div>
+    <div class="stub"><img data-a="logo" alt="">ভর্তি<br>টিকিট</div>
+  </div></div>
+</section>
+
+<!-- 5 plans -->
+<section class="scene">
+  <header class="head"><span class="kick in">প্ল্যান</span><h2 class="in" style="--fx:wipe;--d:.15s">কোন প্ল্যান তোমার?</h2><svg class="scrib" viewBox="0 0 330 22"><path d="M6 14C90 4 210 4 324 10"/></svg></header>
+  <div class="plan a in" data-plan="0" style="left:120px;--d:.4s" role="button" tabindex="0"><div class="face"><span class="letter">প্ল্যান A</span><h3>শুধুমাত্র কোর্স</h3>
+    <div class="art"><img data-a="bag" alt="" style="left:70px;top:30px;height:230px;transform:translateZ(40px)"><img data-a="tee" alt="" style="right:80px;top:20px;height:250px;transform:translateZ(80px)"></div><p>কোর্স + কোর্সের গিফট</p></div></div>
+  <div class="plan b in" data-plan="1" style="left:840px;--d:.6s" role="button" tabindex="0"><div class="face"><span class="letter">প্ল্যান B</span><h3>বই সহ</h3>
+    <div class="art" id="planbooks"></div><p>কোর্স ফির মধ্যেই বই + গিফট</p></div></div>
+</section>
+
+<!-- 6 gifts -->
+<section class="scene">
+  <header class="head"><span class="kick in">গিফট</span><h2 class="in" style="--fx:wipe;--d:.15s">সাথে কী কী গিফট?</h2><svg class="scrib" viewBox="0 0 330 22"><path d="M6 14C90 4 210 4 324 10"/></svg></header>
+  <div class="spot in" style="left:36px;--fx:drop;--d:.35s"><div class="halo"></div><div class="obj"><img class="spin3d" data-a="bag" alt="ব্যাগ"></div><div class="plinth"></div><b>FT ব্যাগ</b></div>
+  <div class="spot in" style="left:344px;--fx:drop;--d:.55s"><div class="halo"></div><div class="obj"><img class="spin3d" style="animation-delay:-1.4s" data-a="tee" alt="টি-শার্ট"></div><div class="plinth"></div><b>FT টি-শার্ট</b></div>
+  <div class="spot in" style="left:652px;--fx:drop;--d:.75s"><div class="halo"></div><div class="obj"><img class="spin3d" style="animation-delay:-2.8s;max-height:320px" data-a="notebook" alt="নোটবুক"></div><div class="plinth"></div><b>FT নোটবুক</b></div>
+  <div class="spot in" style="left:960px;--fx:drop;--d:.95s"><div class="halo"></div><div class="obj"><img class="penfly" style="width:400px;max-width:none;max-height:none" data-a="pen" alt="পেন"></div><div class="plinth"></div><b>FT পেন</b></div>
+  <div class="spot in" style="left:1268px;--fx:drop;--d:1.15s"><div class="halo"></div><div class="obj"><canvas class="mug" width="1100" height="1000" style="width:290px" aria-label="মগ"></canvas></div><div class="plinth"></div><b>FT মগ</b></div>
+</section>
+
+<!-- 7 builder -->
+<section class="scene">
+  <header class="head tight"><span class="kick in">ফি ও গিফট</span><h2 class="in" style="--fx:wipe;--d:.15s">তোমার কোর্স, তোমার গিফট</h2></header>
+  <div class="seg in" style="--d:.3s"><button data-p="0">প্ল্যান A · শুধুমাত্র কোর্স</button><button data-p="1">প্ল্যান B · বই সহ</button></div>
+  <div class="list in" id="list" style="--d:.4s"></div>
+  <div class="desk in" style="--d:.5s"><div class="price" id="price"></div><div class="pname" id="pname"></div><div class="items" id="items"></div></div>
+</section>
+
+<!-- 8 finale -->
+<section class="scene">
+  <img class="teacher in" data-a="teacher" alt="উপস্থাপক শিক্ষক" style="right:20px;top:200px;height:700px;--fx:slideL;--d:.3s">
+  <header style="left:110px;top:112px"><span class="kick in">ভর্তি চলছে · SSC'28 ও SSC'29</span><h2 class="in" style="font-size:84px;margin-top:14px;--fx:wipe;--d:.2s">তাহলে দেখা হচ্ছে <span style="color:var(--y)">ক্লাসে!</span></h2></header>
+  <a class="cta in" style="top:270px;--fx:pop;--d:.8s" href="https://wa.me/8801601929244" target="_blank" rel="noopener"><img data-a="cta_wa" alt="যেকোনো সমস্যায় 01601929244"></a>
+  <a class="cta in" style="top:470px;--fx:pop;--d:1.05s" href="https://ft.education" target="_blank" rel="noopener"><img data-a="cta_web" alt="ভিজিট করো ft.education"></a>
+  <div class="addr2 card in" style="--d:1.35s"><svg class="pin"><use href="#pin"/></svg><div><b>বাড়ি ৭, রোড ৮, ব্লক সি, মিরপুর-১০, ঢাকা-১২১৬</b><small>অফলাইন ক্লাসের ঠিকানা</small></div></div>
+</section>
+<svg id="burst" viewBox="0 0 1600 900"><circle r="0" fill="none" stroke="#FFE81A" stroke-width="0"/></svg>
+</div>
+
+<img id="brand" class="hide" data-a="hlogo_w" alt="Fahad's Tutorial">
+<div id="loc"><svg class="pin"><use href="#pin"/></svg>অফলাইন · মিরপুর-১০</div>
+<nav id="nav"></nav>
+<div id="blank" hidden></div>
+</main>
+<script>
+const A=__ASSETS__;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const stage=$('#stage'),world=$('#world'),scenes=$$('.scene');
+const fit=()=>{const k=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform='scale('+k+') translate(-50%,-50%)'};
+addEventListener('resize',fit);fit();
+
+/* ---------- 3D books ---------- */
+const SPINE={front:'#8a1457',phy:'#1b4a93',bio:'#0a6534'};
+const book=(n,w,d=0,style='')=>{const h=w/.772,t=h*.108;
+  return `<div class="book3d" style="${style}"><div class="cube" style="--w:${w}px;--h:${h}px;--t:${t}px;--d:${d}s"><img class="f front" data-a="cover_${n}" alt=""><img class="f spine" data-a="spine_${n}" alt=""><i class="f back" style="background:${SPINE[n]}"></i><i class="f pages"></i><i class="f top"></i><i class="f bottom"></i></div></div>`};
+$('#planbooks').innerHTML=book('phy',140,-2,'left:110px;top:45px;width:150px;height:220px;transform:translateZ(20px)')+book('bio',140,-4,'right:110px;top:45px;width:150px;height:220px;transform:translateZ(20px)')+book('front',172,0,'left:234px;top:20px;width:172px;height:250px;transform:translateZ(70px)');
+const fill=root=>$$('img[data-a]',root).forEach(i=>{if(!i.getAttribute('src'))i.src=A[i.dataset.a]});
+fill(document);
+
+/* ---------- Bengali digits and rolling numbers ---------- */
+const BN='০১২৩৪৫৬৭৮৯';
+function odo(el,value,delay=0){ // value like "১১,০০০/-"
+  const chars=[...value],shape=chars.map(c=>BN.includes(c)?'d':c).join('');
+  let box=el.firstElementChild;
+  if(!box||box.dataset.shape!==shape){
+    el.innerHTML='';box=document.createElement('span');box.className='odo';box.dataset.shape=shape;
+    for(const c of chars){const s=document.createElement('span');
+      if(BN.includes(c)){s.className='col';s.innerHTML='<span>'+[...BN].map(d=>'<i>'+d+'</i>').join('')+'</span>'}else{s.className='sym';s.textContent=c}
+      box.append(s)}
+    el.append(box);void box.offsetWidth;
+  }
+  let k=0;chars.forEach((c,i)=>{if(!BN.includes(c))return;const r=box.children[i].firstElementChild;
+    r.style.transitionDelay=(delay+k++*.08)+'s';r.style.transform=`translateY(${-1.2*BN.indexOf(c)}em)`;box.children[i].style.width=r.children[BN.indexOf(c)].offsetWidth+'px'});
+}
+const odoReset=el=>el.innerHTML='';
+
+/* ---------- routine ---------- */
+const DAYS=['শনি','রবি','সোম','মঙ্গল','বুধ','বৃহস্পতি'];
+const CLS={P:['pcb','পিসিবি'],M:['math','গণিত'],E:['eng','ইংরেজি'],B:['bn','বাংলা ও<br>বিজিএস'],'-':['none','']};
+const ROUTINE=[
+  {rows:[['সকালের ব্যাচ','৯:৩০ - ১১:০০ সকাল','PMPMPM'],['দিনের ব্যাচ','৩:৩০ - ৫:০০ বিকাল','BPEPEP'],['দিনের ব্যাচ','৫:০০ - ৬:৩০ বিকাল','-MBMBM']],h:128,note:'দুইটি ব্যাচ: সকাল অথবা দিন'},
+  {rows:[['সকালের ব্যাচ','৮:০০ - ৯:৩০ সকাল',' M M M'],['সকালের ব্যাচ','৯:৩০ - ১১:০০ সকাল',' P P P'],['দিনের ব্যাচ','৩:৩০ - ৫:০০ বিকাল','P P P '],['দিনের ব্যাচ','৫:০০ - ৬:৩০ বিকাল','M M M ']],h:92,note:'সকালের ব্যাচ: রবি, মঙ্গল, বৃহস্পতি  ·  দিনের ব্যাচ: শনি, সোম, বুধ'}];
+let year=-1;
+function routine(y){
+  year=y;const r=ROUTINE[y];
+  let h='<div></div>'+DAYS.map(d=>`<div class="day">${d}</div>`).join('');
+  r.rows.forEach(([b,t,code],i)=>{h+=`<div class="slot" style="height:${r.h}px"><b>${b}</b>${t}</div>`;
+    [...code].forEach((c,j)=>{const x=CLS[c]||CLS['-'];h+=`<div class="tile ${x[0]}" style="--d:${(.25+j*.09+i*.12).toFixed(2)}s">${x[1]}</div>`})});
+  $('#week').innerHTML=h;$('#note').textContent=r.note;
+  $$('.tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.year===y));
+}
+
+/* ---------- fee and gift builder ---------- */
+const SUBJ=['ইংরেজি','পদার্থ, রসায়ন, জীববিজ্ঞান','গণিত','বাংলা ও বিজিএস','ফুল কম্বো'];
+const FEES=[['১৫০০','৩৫০০','২০০০','২৫০০','৯৫০০'],['৩০০০','৫০০০','৩৫০০','৪০০০','১১,০০০']];
+const GIFTS=[['tee'],['bag','tee'],['tee'],['tee','notebook'],['bag','tee','notebook','pen','mug']];
+const GNAME={bag:'ব্যাগ',tee:'টি-শার্ট',notebook:'নোটবুক',pen:'পেন',mug:'মগ'};
+let plan=-1,sub=-1;
+$('#list').innerHTML=SUBJ.map((s,i)=>`<button data-s="${i}"><span>${s}</span><span class="odo-slot"></span></button>`).join('');
+function build(p,s){
+  const planChanged=p!==plan,changed=planChanged||s!==sub;plan=p;sub=s;
+  $$('.seg button').forEach(b=>b.classList.toggle('on',+b.dataset.p===p));
+  $$('#list button').forEach((b,i)=>{b.classList.toggle('on',i===s);odo($('.odo-slot',b),FEES[p][i],.1+i*.05)});
+  odo($('#price'),FEES[p][s]+'/-',.15);
+  if(!changed)return;
+  $('#pname').textContent=SUBJ[s]+' · '+(p?'বই সহ কোর্স ফি':'কোর্স ফি')+(s===4?' · সব বিষয়':'');
+  const list=GIFTS[s].slice();if(p&&s!==4)list.push('freepen');
+  let h='';
+  if(p){h+='<div class="shelfrow">'+(s===1||s===4?book('phy',118,-2)+book('front',128,0)+book('bio',118,-4):'<div class="tagbook">বই অন্তর্ভুক্ত</div>')+'</div>'}
+  h+=list.map((g,i)=>{const n=g==='freepen'?'pen':g,d=(.2+i*.13).toFixed(2);
+    const pic=n==='mug'?'<canvas class="mug mini" width="1100" height="1000" aria-label="মগ"></canvas>':`<img data-a="${n}" alt="${GNAME[n]}" style="${n==='pen'?'transform:rotate(-38deg);max-width:165px':''}">`;
+    const label=g==='freepen'?'<em>বই কেনার গিফট:</em> পেন':(s===4?'FT ':'১টি ')+GNAME[n];
+    return `<div class="item" style="--d:${d}s"><div class="pic">${pic}</div><span>${label}</span></div>`}).join('');
+  $('#items').innerHTML=h;fill($('#items'));
+}
+
+/* ---------- mug: lit cylinder, logo on both sides, draggable ---------- */
+const logo=new Image();logo.src=A.logo;
+const mugState={spin:0,drag:null};
+const MUG=(()=>{const cx=440,R=330,top=130,bot=850,ry=58,D=420,TAU=Math.PI*2;
+  return (g,phi)=>{
+    const shade=l=>{const s=g.createLinearGradient(cx-R,0,cx+R,0);l.forEach(([o,c])=>s.addColorStop(o,c));return s};
+    const outline=()=>{g.beginPath();g.moveTo(cx-R,top);g.lineTo(cx-R,bot-30);g.bezierCurveTo(cx-R,bot+50,cx+R,bot+50,cx+R,bot-30);g.lineTo(cx+R,top);g.closePath()};
+    const a=Math.PI/2+phi,front=Math.cos(a)>0;
+    const handle=()=>{const X=r=>cx+r*Math.sin(a);g.lineCap='round';
+      for(const [w,c] of [[86,'#c3cacd'],[58,'#e9edef'],[16,'#fff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(X(R-20),285);g.bezierCurveTo(X(R+255),215,X(R+265),690,X(R-25),690);g.stroke()}};
+    g.clearRect(0,0,1100,1000);
+    if(!front)handle();
+    outline();g.fillStyle=shade([[0,'#b9c0c4'],[.12,'#e4e8ea'],[.36,'#fff'],[.62,'#f3f5f6'],[.88,'#d5dadd'],[1,'#aeb6ba']]);g.fill();
+    if(logo.complete&&logo.width){
+      g.save();outline();g.clip();
+      for(let x=cx-R;x<cx+R;x+=2){
+        const t1=Math.asin((x-cx)/R),t2=Math.asin(Math.min(1,(x+2-cx)/R)),t=(t1+t2)/2;
+        for(const at of [phi,phi+Math.PI]){
+          const off=Math.atan2(Math.sin(t-at),Math.cos(t-at)),u=(off*R+D/2)/D,du=(t2-t1)*R/D;
+          if(u>=0&&u<1)g.drawImage(logo,u*logo.width,0,Math.min(du,1-u)*logo.width,logo.height,x,280+ry*Math.cos(t),2.6,D);
+        }
+      }
+      g.globalCompositeOperation='multiply';g.fillStyle=shade([[0,'#b4bbc0'],[.36,'#fff'],[.62,'#f4f6f7'],[1,'#a9b1b5']]);g.fillRect(cx-R,top,R*2,bot-top+90);
+      g.restore();
+    }
+    g.beginPath();g.ellipse(cx,top,R,ry,0,0,TAU);g.fillStyle='#f7f9fa';g.fill();
+    g.beginPath();g.ellipse(cx,top+4,R-18,ry-13,0,0,TAU);g.fillStyle=shade([[0,'#e8ebed'],[.5,'#b4bcc0'],[1,'#8f989d']]);g.fill();
+    if(front)handle();
+  }})();
+addEventListener('pointerdown',e=>{if(e.target.matches('canvas.mug'))mugState.drag={x:e.clientX,s:mugState.spin}});
+addEventListener('pointerup',()=>mugState.drag=null);
+
+/* ---------- steps ---------- */
+const STEPS=[
+  [0,0],[1,0],[2,0],[2,1],[2,2],[3,0],[3,1],[4,0],[5,0],[6,0],
+  ...[0,1,2,3,4].map(s=>[7,s]),...[0,1,2,3,4].map(s=>[7,5+s]),[8,0]];
+const LABELS=['শুরু','ঠিকানা','ক্লাসরুম','রুটিন','ভর্তি','প্ল্যান','গিফট','ফি ও গিফট','যোগাযোগ'];
+const ICON=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+$('#nav').innerHTML=`<button data-step="-1" aria-label="পেছনে">${ICON('M15 5l-7 7 7 7')}</button>`+LABELS.map((l,i)=>`<button data-go="${i}">${l}</button>`).join('')+`<button data-step="1" aria-label="সামনে">${ICON('M9 5l7 7-7 7')}</button><button data-full aria-label="ফুল স্ক্রিন">${ICON('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button>`;
+var cur=-1,step=0,camera,leave;
+
+function apply(scene,k){
+  if(scene===2)$$('.polaroid',scenes[2]).forEach((p,i)=>p.classList.toggle('zoom',k===i+1));
+  if(scene===3&&k!==year)routine(k);
+  if(scene===7)build(k/5|0,k%5);
+}
+function enter(i){
+  const s=scenes[i];s.classList.remove('live');void s.offsetWidth;s.classList.add('live');
+  if(i===3)year=-1;
+  if(i===4){odoReset($('#admit'));requestAnimationFrame(()=>odo($('#admit'),'৩০০০/-',.7))}
+  if(i===7){plan=sub=-1;odoReset($('#price'));$$('#list .odo-slot').forEach(odoReset)}
+}
+/* transition: the next screen opens in a circle from the tap, edged by a yellow ring; the old one sinks back.
+   The ring and the opening are drawn in the same frame, and there is never a solid yellow layer to flash. */
+let origin=null,running=[],frame=0;
+function clearTransition(){
+  cancelAnimationFrame(frame);running.forEach(a=>a.cancel());running=[];
+  scenes.forEach((s,j)=>{s.style.clipPath='';if(j!==cur){s.style.visibility='hidden';s.classList.remove('live')}});
+  const ring=$('#burst circle');ring.setAttribute('r',0);ring.setAttribute('stroke-width',0);
+}
+function transition(from,to){
+  clearTransition();
+  const next=scenes[to],prev=scenes[from],ring=$('#burst circle');
+  next.style.visibility='visible';next.style.zIndex=3;
+  if(!prev){next.style.setProperty('--t0','0s');return}
+  prev.style.visibility='visible';prev.style.zIndex=1;prev.classList.add('live');
+  next.style.setProperty('--t0','.35s');
+  const [x,y]=origin||(to>from?[1520,450]:[80,450]);
+  const R=Math.hypot(Math.max(x,1600-x),Math.max(y,900-y))+20;
+  ring.setAttribute('cx',x);ring.setAttribute('cy',y);
+  next.style.clipPath='circle(0px at '+x+'px '+y+'px)';
+  running=[prev.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(.88)',filter:'brightness(.45)'}],{duration:850,easing:'ease-in-out',fill:'forwards'})];
+  let start;
+  const draw=now=>{
+    start??=now;
+    const t=Math.min(1,(now-start)/850),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    if(t===1){clearTransition();return}
+    const r=R*e,w=Math.min(64,r);
+    next.style.clipPath='circle('+r+'px at '+x+'px '+y+'px)';
+    ring.setAttribute('r',r+w/2-1);ring.setAttribute('stroke-width',w);
+    frame=requestAnimationFrame(draw);
+  };
+  frame=requestAnimationFrame(draw);
+}
+function goScene(i){
+  if(i===cur)return false;
+  const from=cur;cur=i;
+  scenes.forEach((s,j)=>{if(j!==i&&j!==from)s.classList.remove('live')});
+  enter(i);transition(from,i);
+  $('#loc').classList.toggle('hide',i===0||i===1||i===8);
+  $('#brand').classList.toggle('hide',i===0);
+  $$('#nav [data-go]').forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('done',j<i)});
+  return true;
+}
+function go(n){
+  step=Math.max(0,Math.min(STEPS.length-1,n));
+  const [scene,k]=STEPS[step];
+  goScene(scene);apply(scene,k);
+  history.replaceState(null,'','#'+(step+1));
+}
+const goTo=(scene,k=0)=>go(STEPS.findIndex(s=>s[0]===scene&&s[1]===k));
+
+/* ---------- input ---------- */
+const fullscreen=()=>(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{});
+// after a tap, no button should keep focus and swallow the remote's next press
+addEventListener('pointerup',()=>setTimeout(()=>document.activeElement&&document.activeElement.blur(),0));
+addEventListener('keydown',e=>{
+  origin=null;
+  const k=e.key,blank=$('#blank');
+  if(k==='F5'){e.preventDefault();if(!document.fullscreenElement)fullscreen();return}
+  if(k==='.'||k.toLowerCase()==='b'){e.preventDefault();blank.hidden=!blank.hidden;return}
+  if(!blank.hidden){e.preventDefault();blank.hidden=true;return}
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){if((k===' '||k==='Enter')&&e.target.closest('button,a,[role=button]'))return;e.preventDefault();go(step+1)}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();go(step-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(STEPS.length-1);
+  else if(k.toLowerCase()==='f')fullscreen();
+  else if(k.toLowerCase()==='r'){const i=cur,n=step;cur=-1;go(n)}
+});
+$$('[role=button]').forEach(b=>b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}}));
+let x0=null,swiped=false;
+stage.addEventListener('touchstart',e=>{x0=e.target.matches('canvas.mug')?null:e.touches[0].clientX;swiped=false},{passive:true});
+stage.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50){swiped=true;origin=null;go(step+(d<0?1:-1))}});
+stage.addEventListener('click',e=>{
+  const box=stage.getBoundingClientRect(),k=box.width/1600;
+  origin=e.clientX||e.clientY?[(e.clientX-box.left)/k,(e.clientY-box.top)/k]:null;
+  if(swiped){swiped=false;return}
+  const t=e.target,el=s=>t.closest(s);
+  if(el('a')||t.matches('canvas.mug'))return;
+  if(el('[data-step]'))return go(step+ +el('[data-step]').dataset.step);
+  if(el('[data-full]'))return fullscreen();
+  if(el('[data-go]'))return goTo(+el('[data-go]').dataset.go);
+  if(el('#nav'))return;
+  if(el('[data-year]'))return goTo(3,+el('[data-year]').dataset.year);
+  if(el('[data-plan]'))return goTo(7,+el('[data-plan]').dataset.plan*5);
+  if(el('.seg [data-p]'))return goTo(7,+el('[data-p]').dataset.p*5+Math.max(sub,0));
+  if(el('[data-s]'))return goTo(7,Math.max(plan,0)*5+ +el('[data-s]').dataset.s);
+  if(el('.polaroid')){const i=$$('.polaroid').indexOf(el('.polaroid'));return goTo(2,STEPS[step][1]===i+1?0:i+1)}
+  if(el('.spot')){const s=el('.spot'),on=s.classList.contains('big1');$$('.spot').forEach(x=>x.classList.remove('big1'));if(!on)s.classList.add('big1');return}
+  if(el('#loc'))return goTo(1);
+  const r=stage.getBoundingClientRect();go(e.clientX<r.left+r.width*.18?step-1:step+1);
+});
+addEventListener('pointermove',e=>{
+  stage.style.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));
+  stage.style.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3));
+});
+document.fonts.ready.then(()=>{
+  go((+location.hash.slice(1)||1)-1);
+  requestAnimationFrame(function loop(now){
+    $$('canvas.mug',scenes[cur]).forEach(c=>MUG(c.getContext('2d'),mugState.drag?mugState.spin:mugState.spin+Math.sin(now/1500)*.85));
+    requestAnimationFrame(loop);
+  });
+});
+addEventListener('pointermove',e=>{if(mugState.drag)mugState.spin=mugState.drag.s+(e.clientX-mugState.drag.x)/90});
+</script>
+</body>
+</html>
