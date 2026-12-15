@@ -190,11 +190,19 @@ canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px
 #brand.hide{opacity:0;translate:0 -70px}
 #loc{z-index:4}
 #loc.hide{opacity:0;translate:0 -70px;pointer-events:none}
-#nav{position:absolute;left:50%;bottom:8px;translate:-50% 0;display:flex;gap:4px;padding:4px 8px;border-radius:40px;background:rgba(6,30,22,.72);white-space:nowrap;z-index:2}
+#nav{position:absolute;left:50%;bottom:8px;translate:-50% 0;display:flex;gap:4px;padding:4px 8px;border-radius:40px;background:rgba(6,30,22,.72);white-space:nowrap;z-index:6}
 #nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 #nav button{min-width:48px;height:48px;font-size:22px;padding:4px 15px 0;border-radius:30px;color:#bcd9cb;transition:background .3s,color .3s}
 #nav button.done{color:#fff}
-#nav button.on{background:var(--y);color:var(--ink)}
+#nav button.on,#nav button[aria-pressed=true]{background:var(--y);color:var(--ink)}
+#highlighter{position:absolute;inset:0;width:100%;height:100%;z-index:5;cursor:crosshair;pointer-events:all}
+#highlighter[hidden]{display:none}
+#highlighter path{
+  pointer-events:none;fill:none;stroke:#fff1ed;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 1px #ff1535) drop-shadow(0 0 3px #ff0026) drop-shadow(0 0 8px #ff0026);
+}
+#highlighter .complete{animation:laser-pulse 1.4s ease-in-out infinite}
+@keyframes laser-pulse{0%,100%{opacity:1}50%{opacity:.12}}
 #blank{position:absolute;inset:0;background:#000;z-index:9}
 #blank[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
@@ -294,6 +302,7 @@ canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px
 
 <img id="brand" class="hide" data-a="hlogo_w" alt="Fahad's Tutorial">
 <div id="loc"><svg class="pin"><use href="#pin"/></svg>অফলাইন · মিরপুর-১০</div>
+<svg id="highlighter" viewBox="0 0 1600 900" aria-hidden="true" hidden></svg>
 <nav id="nav"></nav>
 <div id="blank" hidden></div>
 </main>
@@ -407,7 +416,7 @@ const STEPS=[
   ...[0,1,2,3,4].map(s=>[7,s]),...[0,1,2,3,4].map(s=>[7,5+s]),[8,0]];
 const LABELS=['শুরু','ঠিকানা','ক্লাসরুম','রুটিন','ভর্তি','প্ল্যান','গিফট','ফি ও গিফট','যোগাযোগ'];
 const ICON=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-$('#nav').innerHTML=`<button data-step="-1" aria-label="পেছনে">${ICON('M15 5l-7 7 7 7')}</button>`+LABELS.map((l,i)=>`<button data-go="${i}">${l}</button>`).join('')+`<button data-step="1" aria-label="সামনে">${ICON('M9 5l7 7-7 7')}</button><button data-full aria-label="ফুল স্ক্রিন">${ICON('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button>`;
+$('#nav').innerHTML=`<button data-step="-1" aria-label="পেছনে">${ICON('M15 5l-7 7 7 7')}</button>`+LABELS.map((l,i)=>`<button data-go="${i}">${l}</button>`).join('')+`<button data-step="1" aria-label="সামনে">${ICON('M9 5l7 7-7 7')}</button><button data-full aria-label="ফুল স্ক্রিন">${ICON('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button data-pen aria-label="হাইলাইটার" title="হাইলাইটার" aria-pressed="false">${ICON('M3 17v4h4L20 8l-4-4L3 17zM14 6l4 4M11 21h10')}</button>`;
 var cur=-1,step=0,camera,leave;
 
 function apply(scene,k){
@@ -471,6 +480,56 @@ function go(n){
 }
 const goTo=(scene,k=0)=>go(STEPS.findIndex(s=>s[0]===scene&&s[1]===k));
 
+/* ---------- pen highlighter ---------- */
+const highlighter=$('#highlighter'),pen=$('[data-pen]');
+let stroke=null,penPointerId=null;
+pen.addEventListener('click',()=>{
+  const enabled=highlighter.hasAttribute('hidden');
+  if(!enabled){
+    if(stroke&&highlighter.hasPointerCapture(stroke.id))highlighter.releasePointerCapture(stroke.id);
+    stroke=null;
+    highlighter.replaceChildren();
+  }
+  highlighter.toggleAttribute('hidden',!enabled);
+  pen.setAttribute('aria-pressed',String(enabled));
+});
+function penPoint(e){
+  const box=highlighter.getBoundingClientRect(),scale=1600/box.width;
+  return `${Math.round((e.clientX-box.left)*scale)} ${Math.round((e.clientY-box.top)*scale)}`;
+}
+highlighter.addEventListener('pointerdown',e=>{
+  if(e.button!==0||stroke)return;
+  const line=document.createElementNS(highlighter.namespaceURI,'path');
+  highlighter.append(line);
+  stroke={id:e.pointerId,line,point:penPoint(e),d:''};
+  penPointerId=e.pointerId;
+  highlighter.setPointerCapture(e.pointerId);
+});
+function extendStroke(e){
+  if(stroke?.id!==e.pointerId)return;
+  const point=penPoint(e);
+  if(point===stroke.point)return;
+  stroke.d=(stroke.d||`M${stroke.point}`)+` L${point}`;
+  stroke.point=point;
+  stroke.line.setAttribute('d',stroke.d);
+}
+highlighter.addEventListener('pointermove',extendStroke);
+function discardStroke(e){
+  if(stroke?.id!==e.pointerId)return;
+  stroke.line.remove();
+  stroke=null;
+}
+highlighter.addEventListener('pointerup',e=>{
+  if(stroke?.id!==e.pointerId)return;
+  extendStroke(e);
+  if(!stroke.d)return discardStroke(e);
+  stroke.line.classList.add('complete');
+  highlighter.replaceChildren(stroke.line);
+  stroke=null;
+});
+highlighter.addEventListener('pointercancel',discardStroke);
+highlighter.addEventListener('lostpointercapture',discardStroke);
+
 /* ---------- input ---------- */
 const fullscreen=()=>(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{});
 // after a tap, no button should keep focus and swallow the remote's next press
@@ -489,9 +548,14 @@ addEventListener('keydown',e=>{
 });
 $$('[role=button]').forEach(b=>b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}}));
 let x0=null,swiped=false;
-stage.addEventListener('touchstart',e=>{x0=e.target.matches('canvas.mug')?null:e.touches[0].clientX;swiped=false},{passive:true});
+// Turning off the pen mid-stroke can deliver the release click to the stage.
+stage.addEventListener('pointerdown',e=>{
+  if(e.target!==highlighter&&e.pointerId===penPointerId)penPointerId=null;
+});
+stage.addEventListener('touchstart',e=>{x0=e.target.matches('canvas.mug,#highlighter')?null:e.touches[0].clientX;swiped=false},{passive:true});
 stage.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50){swiped=true;origin=null;go(step+(d<0?1:-1))}});
 stage.addEventListener('click',e=>{
+  if(e.target===highlighter||e.pointerId===penPointerId)return;
   const box=stage.getBoundingClientRect(),k=box.width/1600;
   origin=e.clientX||e.clientY?[(e.clientX-box.left)/k,(e.clientY-box.top)/k]:null;
   if(swiped){swiped=false;return}
