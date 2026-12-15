@@ -7,7 +7,7 @@ const A={
  bag:await webp('work/gift_bag.png'),tee:await webp('work/gift_tee.png'),
  notebook:await webp('work/gift_notebook.png',{resize:{height:900}}),
  pen:await webp('work/gift_pen.png',{resize:{width:1400}}),
- class1:await webp('work/class1.png',{resize:{height:1600}},82),class2:await webp('work/class2.png',{resize:{height:1600}},82),
+ class1:await webp('work/class1.png',{resize:{height:1600}},82),class2:await webp('work/class2.png',{resize:{height:1600}},82),class3:await webp('work/class3.png',{},82),
  cta_wa:uri(fs.readFileSync('work/m_image5.svg'),'image/svg+xml'),cta_web:uri(fs.readFileSync('work/m_image4.svg'),'image/svg+xml'),
 };
 // horizontal logo for dark backgrounds is the same artwork (the mark carries its own white disc)
@@ -19,10 +19,17 @@ for(const n of ['front','phy','bio']){
  A['cover_'+n]=await webp(`work/c_${n}.png`,{extract:n==='front'?undefined:inset,resize:{height:800}});
  A['spine_'+n]=await webp(`work/s_${n}.png`,{resize:{height:800}});
 }
+// flip book (rendered by bookpages.mjs): covers, the pages, a blank page if needed so the back cover is a leaf's back
+const BK='work/book_chem/',info=JSON.parse(fs.readFileSync(BK+'chapters.json','utf8'));
+const face=f=>uri(fs.readFileSync(BK+f),'image/webp');
+const faces=[face('cover_front.webp'),face('cover_inside_front.webp')];
+for(let n=1;n<=info.pages;n++)faces.push(face(`p${String(n).padStart(3,'0')}.webp`));
+if(info.pages%2)faces.push(null);
+faces.push(face('cover_inside_back.webp'),face('cover_back.webp'));
 const F=process.env.LOCALAPPDATA+'/Microsoft/Windows/Fonts/';
 const font=n=>uri(fs.readFileSync(F+n),'font/ttf');
 const html=fs.readFileSync('web.html','utf8')
  .replace('__FONT_BI__',()=>font('Li Ador Noirrit Bold Italic.ttf')).replace('__FONT_B__',()=>font('Li Ador Noirrit Bold.ttf'))
- .replace('__BOARD__',()=>uri(fs.readFileSync('work/board.jpg'),'image/jpeg')).replace('__ASSETS__',()=>JSON.stringify(A));
+ .replace('__BOARD__',()=>uri(fs.readFileSync('work/board.jpg'),'image/jpeg')).replace('__ASSETS__',()=>JSON.stringify(A)).replace('__BOOK__',()=>JSON.stringify({pages:info.pages,chapters:info.chapters,faces}));
 fs.writeFileSync(process.argv[2],html);
 console.log((html.length/1e6).toFixed(1)+' MB');

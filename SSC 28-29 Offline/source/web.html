@@ -61,14 +61,15 @@ button:focus-visible{outline:4px solid var(--y);outline-offset:4px}
 .addr b{display:block;font-size:44px;font-style:italic;white-space:nowrap}
 .addr small{font-size:27px;color:#557a69}
 /* classroom */
-.polaroid{width:450px;height:620px;top:200px;background:#fbfaf5;padding:16px 16px 70px;box-shadow:0 30px 50px rgba(0,0,0,.45);color:var(--ink);text-align:center;font-style:italic;font-size:31px;cursor:zoom-in;rotate:var(--r);transition:transform .7s cubic-bezier(.2,.8,.25,1),box-shadow .7s}
-.polaroid .ph{display:block;width:100%;height:534px;overflow:hidden}
+.polaroid{width:360px;height:516px;top:var(--y);background:#fbfaf5;padding:13px 13px 58px;box-shadow:0 30px 50px rgba(0,0,0,.45);color:var(--ink);text-align:center;font-style:italic;font-size:26px;cursor:zoom-in;rotate:var(--r);transition:transform .7s cubic-bezier(.2,.8,.25,1),box-shadow .7s}
+.polaroid .ph{display:block;width:100%;height:445px;overflow:hidden}
 .polaroid img{width:100%;height:100%;object-fit:cover;display:block}
 .live .polaroid img{animation:ken 14s ease-in-out infinite alternate}
 @keyframes ken{from{scale:1}to{scale:1.13}}
-.polaroid::before{content:"";position:absolute;left:150px;top:-22px;width:150px;height:46px;background:rgba(255,232,26,.72);rotate:-3deg}
-.polaroid span{display:block;padding-top:12px;white-space:nowrap}
-.polaroid.zoom{z-index:5;rotate:0deg;transform:translate(var(--tx),-52px) scale(1.24)}
+.polaroid::before{content:"";position:absolute;left:calc(50% - 60px);top:-19px;width:120px;height:38px;background:rgba(255,232,26,.72);rotate:-3deg}
+.polaroid span{display:block;padding-top:10px;white-space:nowrap}
+/* a tapped photo comes forward to the middle of the photo area (centre 1050, 490), clear of the nav bar */
+.polaroid.zoom{z-index:5;rotate:0deg;transform:translate(calc(870px - var(--x)),calc(232px - var(--y))) scale(1.32)}
 .side{left:90px;top:320px;width:420px}
 .side p{font-size:44px;font-style:italic;line-height:1.35;margin-bottom:34px}
 .side em{color:var(--y)}
@@ -89,6 +90,31 @@ button:focus-visible{outline:4px solid var(--y);outline-offset:4px}
 .tile.none{border:3px dashed rgba(255,255,255,.18)}
 @keyframes flip{from{opacity:0;transform:rotateX(-100deg)}to{opacity:1;transform:none}}
 .note{left:0;right:0;top:770px;text-align:center;font-size:27px;color:#cfe8db}
+/* timeline */
+.tl-axis{left:110px;width:1430px;top:368px;height:4px;border-radius:4px;background:rgba(255,255,255,.3);transform-origin:left;scale:0 1}
+.tl-span{left:434px;width:792px;top:365px;height:10px;border-radius:10px;background:var(--y);transform-origin:left;scale:0 1}
+.live .tl-axis{animation:tlgrow 1.2s cubic-bezier(.6,0,.2,1) calc(.3s + var(--t0,0s)) forwards}
+.live .tl-span{animation:tlgrow 1.3s cubic-bezier(.6,0,.2,1) calc(.8s + var(--t0,0s)) forwards}
+@keyframes tlgrow{to{scale:1 1}}
+.tl-card{top:206px;width:190px;margin-left:-95px;padding:12px 8px 8px;text-align:center;font-size:30px;font-style:italic;white-space:nowrap}
+.tl-card small{display:block;font-size:21px;font-style:normal;color:#557a69}
+.tl-card::after{content:"";position:absolute;left:calc(50% - 2px);top:100%;width:4px;height:62px;background:rgba(255,255,255,.55)}
+.tl-card.exam{width:206px;margin-left:-103px;background:var(--y)}
+.tl-dot{top:356px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--y);box-shadow:0 0 0 8px rgba(255,232,26,.25)}
+.tl-dot.now::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid var(--y);animation:ping 1.6s ease-out infinite}
+@keyframes ping{to{scale:2.6;opacity:0}}
+.tl-m{top:392px;width:72px;margin-left:-36px;text-align:center;font-size:22px;color:#cfe8db}
+.tl-who{left:80px;width:330px;font-size:58px;font-style:italic;line-height:1.05}
+.tl-who small{display:block;font-size:27px;font-style:normal;color:#cfe8db;margin-top:4px}
+.tl-bar{left:434px;width:792px;height:110px;border-radius:22px;display:flex;flex-direction:column;justify-content:center;padding:8px 34px 0;font-size:36px;font-style:italic;line-height:1.25;white-space:nowrap;color:var(--ink);background-image:repeating-linear-gradient(90deg,transparent 0 71px,rgba(15,58,42,.1) 71px 72px);clip-path:inset(0 100% 0 0 round 22px);box-shadow:0 22px 40px rgba(0,0,0,.3)}
+.tl-bar small{font-size:24px;font-style:normal;color:#35614e}
+.tl-bar.y{background-color:var(--y)}
+.tl-bar.w{background-color:#fff}
+.live .tl-bar{animation:tlbar 1.1s cubic-bezier(.6,0,.2,1) calc(var(--d) + var(--t0,0s)) forwards}
+@keyframes tlbar{to{clip-path:inset(0 0 0 0 round 22px)}}
+.tl-link{left:0;top:0;width:1600px;height:900px;pointer-events:none;fill:none;stroke:var(--y);stroke-width:6;stroke-linecap:round;stroke-dasharray:1 16;opacity:0}
+.live .tl-link{animation:fadein .6s calc(2.1s + var(--t0,0s)) forwards}
+@keyframes fadein{to{opacity:1}}
 /* admission ticket */
 .ticketwrap{left:250px;top:240px;width:1100px;height:500px;perspective:1600px}
 .ticket{width:100%;height:100%;display:flex;color:var(--ink);transform-style:preserve-3d;filter:drop-shadow(0 34px 34px rgba(0,0,0,.45));transform:rotateX(calc(var(--my,0)*-14deg)) rotateY(calc(var(--mx,0)*20deg));transition:transform .25s ease-out}
@@ -155,8 +181,9 @@ canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px
 /* builder */
 .head.tight{top:22px}.head.tight h2{font-size:52px}
 .seg{left:0;right:0;top:150px;display:flex;justify-content:center;gap:16px}
-.list{left:70px;top:250px;width:520px;display:flex;flex-direction:column;gap:14px}
-.list button{display:flex;justify-content:space-between;align-items:center;gap:14px;height:96px;padding:6px 28px 0;border-radius:20px;background:rgba(255,255,255,.09);font-size:31px;text-align:left;transition:background .3s,color .3s,translate .3s;white-space:nowrap}
+.list{left:70px;top:262px;width:520px;display:flex;flex-direction:column;gap:14px}
+.list button{display:flex;justify-content:space-between;align-items:center;gap:14px;height:112px;padding:6px 28px 0;border-radius:20px;background:rgba(255,255,255,.09);font-size:31px;text-align:left;transition:background .3s,color .3s,translate .3s;white-space:nowrap}
+.list[data-n="5"]{top:250px}.list[data-n="5"] button{height:96px}
 .list button b{font-size:42px;font-style:italic;color:var(--y)}
 .list button.on{background:#fff;color:var(--ink);translate:22px 0;box-shadow:0 16px 30px rgba(0,0,0,.35)}
 .list button.on b{color:var(--ink)}
@@ -176,6 +203,49 @@ canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px
 .shelfrow{width:100%;height:178px;display:flex;justify-content:center;gap:26px;align-items:center;animation:drop .75s cubic-bezier(.3,.8,.3,1) .1s both}
 .shelfrow .book3d{position:relative;width:124px;height:166px}
 .shelfrow .tagbook{display:flex;align-items:center;gap:14px;font-size:32px;color:var(--y);border:3px dashed var(--y);border-radius:20px;padding:20px 34px 14px}
+/* flip book: two pages, a turning leaf on top, the page stacks drawn as stepped shadows */
+.fb{left:0;right:0;top:138px;height:620px;perspective:3600px;--pw:459px;--ph:600px}
+.fb-book{position:absolute;left:calc(50% - var(--pw));top:4px;width:calc(var(--pw)*2);height:var(--ph);transform-style:preserve-3d;pointer-events:none;transition:translate .9s cubic-bezier(.4,.1,.25,1)}
+.fb-book.cf{translate:calc(var(--pw)/-2) 0}
+.fb-book.cb{translate:calc(var(--pw)/2) 0}
+.fb-page,.fb-leaf{position:absolute;top:0;width:var(--pw);height:var(--ph)}
+.fb-page{background:#fff;pointer-events:auto;cursor:pointer} /* only the pages take clicks; around them, a click moves the slides on */
+.fb-page.l{left:0;border-radius:5px 0 0 5px}
+.fb-page.r{left:var(--pw);border-radius:0 5px 5px 0}
+.fb-page.empty{visibility:hidden}
+.fb-page img,.fb-leaf img{display:block;width:100%;height:100%;border-radius:inherit;-webkit-user-drag:none}
+.fb-page img[hidden],.fb-leaf img[hidden]{display:none}
+.fb-page::after,.fb-leaf>div::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.fb-page.l::after,.fb-leaf .back::after{background:linear-gradient(270deg,rgba(0,0,0,.3),rgba(0,0,0,.08) 5%,rgba(0,0,0,0) 14%)}
+.fb-page.r::after,.fb-leaf .front::after{background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(0,0,0,.08) 5%,rgba(0,0,0,0) 14%)}
+.fb-page .cast{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none}
+.fb-page.l .cast{background:linear-gradient(270deg,rgba(0,0,0,.45),rgba(0,0,0,0) 65%)}
+.fb-page.r .cast{background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0) 65%)}
+.fb-leaf{left:var(--pw);transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none}
+.fb-leaf>div{position:absolute;inset:0;background:#fff;backface-visibility:hidden;overflow:hidden}
+.fb-leaf .front{border-radius:0 5px 5px 0}
+.fb-leaf .back{transform:rotateY(180deg);border-radius:5px 0 0 5px}
+.fb-leaf .sh{position:absolute;inset:0;z-index:1;opacity:0}
+.fb-leaf .front .sh{background:linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.35))}
+.fb-leaf .back .sh{background:linear-gradient(270deg,rgba(0,0,0,.05),rgba(0,0,0,.35))}
+.fbbar{left:0;right:0;top:766px;z-index:2;display:flex;justify-content:center;align-items:center;gap:14px}
+.fbbar button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);border:3px solid var(--soft);transition:background .3s,border-color .3s,color .3s}
+.fbbar button:hover{background:var(--y);border-color:var(--y);color:var(--ink)}
+.fbbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fbtrack{position:relative;width:640px;height:52px}
+.fbtrack input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fbtrack input::-webkit-slider-runnable-track{height:10px;border-radius:10px;background:linear-gradient(90deg,var(--y) var(--p,0%),rgba(255,255,255,.22) var(--p,0%))}
+.fbtrack input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;background:var(--y);border:5px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.fbtrack input::-moz-range-track{height:10px;border-radius:10px;background:linear-gradient(90deg,var(--y) var(--p,0%),rgba(255,255,255,.22) var(--p,0%))}
+.fbtrack input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--y);border:5px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.fbchap{position:absolute;left:17px;right:17px;top:50%;pointer-events:none}
+.fbchap i{position:absolute;top:-11px;width:3px;height:22px;margin-left:-1.5px;border-radius:2px;background:rgba(255,255,255,.5)}
+.fbtip{position:absolute;bottom:60px;left:calc(17px + (100% - 34px)*var(--f,0));translate:-50% 0;z-index:2;padding:8px 20px 5px;border-radius:16px;background:#fff;color:var(--ink);font-size:24px;line-height:1.3;text-align:center;white-space:nowrap;box-shadow:0 12px 26px rgba(0,0,0,.4);opacity:0;transition:opacity .2s;pointer-events:none}
+.fbtip small{display:block;font-size:19px;color:#557a69}
+.fbtip small:empty{display:none}
+.fbtrack.drag .fbtip{opacity:1}
+@media (hover:hover){.fbtrack:hover .fbtip{opacity:1}}
+.fbinfo{min-width:270px;padding:12px 24px 8px;border-radius:40px;background:rgba(255,255,255,.12);font-size:24px;text-align:center;white-space:nowrap}
 /* finale */
 .cta{left:110px;width:600px;cursor:pointer;transition:scale .3s;display:block}
 .cta img{width:100%;display:block}
@@ -214,7 +284,7 @@ canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px
 <div id="world">
 
 <!-- 0 hero -->
-<section class="scene">
+<section class="scene" data-id="hero">
   <svg class="ring" viewBox="0 0 760 760"><path d="M400 30C610 30 735 190 730 390S590 735 370 728 30 570 34 370 170 44 420 36"/></svg>
   <div class="stamp in" style="--fx:pop;--d:.2s">অফলাইন ব্যাচ · ভর্তি চলছে</div>
   <h1 class="big in" style="top:180px;color:var(--y);--fx:wipe;--d:.35s">SSC'28</h1>
@@ -226,7 +296,7 @@ canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px
 </section>
 
 <!-- 1 location -->
-<section class="scene">
+<section class="scene" data-id="where">
   <header class="head"><span class="kick in">ঠিকানা</span><h2 class="in" style="--fx:wipe;--d:.15s">ক্লাস হবে কোথায়?</h2><svg class="scrib" viewBox="0 0 330 22"><path d="M6 14C90 4 210 4 324 10"/></svg></header>
   <svg class="route" viewBox="0 0 1600 400"><path d="M180 250C330 60 450 80 600 170S820 360 980 260S1220 40 1390 150"/></svg>
   <div class="stop in" style="left:55px;top:435px;--fx:pop;--d:.6s"><i></i>মিরপুর-১০<small>ঢাকা</small></div>
@@ -238,23 +308,41 @@ canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px
 </section>
 
 <!-- 2 classroom -->
-<section class="scene">
+<section class="scene" data-id="class">
   <header class="head"><span class="kick in">ক্লাসরুম</span><h2 class="in" style="--fx:wipe;--d:.15s">এই ক্লাসরুমেই দেখা হবে</h2><svg class="scrib" viewBox="0 0 330 22"><path d="M6 14C90 4 210 4 324 10"/></svg></header>
   <div class="side in" style="--d:.5s"><p>অনলাইন নয়,<br><em>সামনে বসে</em> ক্লাস।<br>প্রশ্ন করো <em>সরাসরি।</em></p><span class="chip"><svg class="pin"><use href="#pin"/></svg>মিরপুর-১০ ক্যাম্পাস</span></div>
-  <figure class="polaroid in" style="left:570px;--r:-3.5deg;--tx:100px;--fx:drop;--d:.45s"><span class="ph"><img data-a="class1" alt="ক্লাসরুমে শিক্ষার্থীদের সাথে স্যারের সেলফি"></span><span>আমাদের ক্লাসরুম</span></figure>
-  <figure class="polaroid in" style="left:1070px;--r:3deg;--tx:-400px;--fx:drop;--d:.75s"><span class="ph"><img data-a="class2" alt="ভর্তি ক্লাসরুমে শিক্ষার্থীরা"></span><span>তোমার সিটটা এখানে</span></figure>
+  <figure class="polaroid in" style="left:var(--x);--x:545px;--y:240px;--r:-4deg;--fx:drop;--d:.45s"><span class="ph"><img data-a="class1" alt="ক্লাসরুমে শিক্ষার্থীদের সাথে স্যারের সেলফি"></span><span>আমাদের ক্লাসরুম</span></figure>
+  <figure class="polaroid in" style="left:var(--x);--x:880px;--y:220px;--r:2.5deg;--fx:drop;--d:.65s"><span class="ph"><img data-a="class3" alt="ক্লাসরুমে শিক্ষার্থী ও শিক্ষকদের সাথে সেলফি"></span><span>ক্লাসভর্তি বন্ধুরা</span></figure>
+  <figure class="polaroid in" style="left:var(--x);--x:1215px;--y:248px;--r:-2.5deg;--fx:drop;--d:.85s"><span class="ph"><img data-a="class2" alt="ভর্তি ক্লাসরুমে শিক্ষার্থীরা"></span><span>তোমার সিটটা এখানে</span></figure>
 </section>
 
 <!-- 3 routine -->
-<section class="scene">
+<section class="scene" data-id="routine">
   <header class="head"><span class="kick in">রুটিন</span><h2 class="in" style="--fx:wipe;--d:.15s">সপ্তাহে কখন ক্লাস?</h2></header>
   <div class="tabs in" style="--d:.35s"><button data-year="0">SSC'28 · দশম শ্রেণি</button><button data-year="1">SSC'29 · নবম শ্রেণি</button></div>
   <div class="week" id="week"></div>
   <p class="note" id="note"></p>
 </section>
 
-<!-- 4 admission -->
-<section class="scene">
+<!-- 4 timeline: milestones on top, both batches below on the same month scale (Jan cell starts at 434px, 72px a month) -->
+<section class="scene" data-id="timeline">
+  <header class="head"><span class="kick in">টাইমলাইন</span><h2 class="in" style="--fx:wipe;--d:.15s">পুরো কোর্স এক নজরে</h2><svg class="scrib" viewBox="0 0 330 22"><path d="M6 14C90 4 210 4 324 10"/></svg></header>
+  <i class="tl-axis"></i><i class="tl-span"></i>
+  <div class="tl-card card in" style="left:220px;--fx:pop;--d:.4s"><small>ডিসেম্বর ২০২৬</small>ভর্তি চলছে</div>
+  <div class="tl-card card in" style="left:434px;--fx:pop;--d:.7s"><small>জানুয়ারি ২০২৭</small>ক্লাস শুরু</div>
+  <div class="tl-card card in" style="left:1226px;--fx:pop;--d:1.9s"><small>নভেম্বর ২০২৭</small>কোর্স শেষ</div>
+  <div class="tl-card card exam in" style="left:1440px;--fx:pop;--d:2.3s"><small>২০২৮</small>SSC'28 পরীক্ষা</div>
+  <i class="tl-dot now in" style="left:220px;--fx:pop;--d:.5s"></i><i class="tl-dot in" style="left:434px;--fx:pop;--d:.8s"></i><i class="tl-dot in" style="left:1226px;--fx:pop;--d:2s"></i><i class="tl-dot in" style="left:1440px;--fx:pop;--d:2.4s"></i>
+  <div id="tlMonths"></div>
+  <div class="tl-who in" style="top:478px;--d:.9s"><span style="color:var(--y)">SSC'28</span><small>দশম শ্রেণি</small></div>
+  <div class="tl-bar y" style="top:470px;--d:1s">জানুয়ারি থেকে নভেম্বর<small>১১ মাসের কোর্স · তারপর SSC'28 পরীক্ষা</small></div>
+  <svg class="tl-link" viewBox="0 0 1600 900"><path d="M1240 525C1360 525 1440 500 1440 404"/></svg>
+  <div class="tl-who in" style="top:638px;--d:1.2s">SSC'29<small>নবম শ্রেণি</small></div>
+  <div class="tl-bar w" style="top:630px;--d:1.3s">নবম শ্রেণির পুরো বছর<small>জানুয়ারি থেকে নভেম্বর · এক বছরের কোর্স</small></div>
+</section>
+
+<!-- 5 admission -->
+<section class="scene" data-id="admit">
   <header class="head"><span class="kick in">ভর্তি</span><h2 class="in" style="--fx:wipe;--d:.15s">ভর্তি হতে কত?</h2><svg class="scrib" viewBox="0 0 330 22"><path d="M6 14C90 4 210 4 324 10"/></svg></header>
   <div class="ticketwrap"><div class="ticket">
     <div class="main"><b>ভর্তি ফি</b><div id="admit"></div><small>SSC'28 ও SSC'29 · অফলাইন ব্যাচ · মিরপুর-১০</small></div>
@@ -262,8 +350,8 @@ canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px
   </div></div>
 </section>
 
-<!-- 5 plans -->
-<section class="scene">
+<!-- 6 plans -->
+<section class="scene" data-id="plans">
   <header class="head"><span class="kick in">প্ল্যান</span><h2 class="in" style="--fx:wipe;--d:.15s">কোন প্ল্যান তোমার?</h2><svg class="scrib" viewBox="0 0 330 22"><path d="M6 14C90 4 210 4 324 10"/></svg></header>
   <div class="plan a in" data-plan="0" style="left:120px;--d:.4s" role="button" tabindex="0"><div class="face"><span class="letter">প্ল্যান A</span><h3>শুধুমাত্র কোর্স</h3>
     <div class="art"><img data-a="bag" alt="" style="left:70px;top:30px;height:230px;transform:translateZ(40px)"><img data-a="tee" alt="" style="right:80px;top:20px;height:250px;transform:translateZ(80px)"></div><p>কোর্স + কোর্সের গিফট</p></div></div>
@@ -271,8 +359,22 @@ canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px
     <div class="art" id="planbooks"></div><p>কোর্স ফির মধ্যেই বই + গিফট</p></div></div>
 </section>
 
-<!-- 6 gifts -->
-<section class="scene">
+<!-- 7 book -->
+<section class="scene" data-id="book">
+  <header class="head tight"><span class="kick in">বই</span><h2 class="in" style="--fx:wipe;--d:.15s">রসায়ন বইটা উল্টে দেখো</h2></header>
+  <div class="fb in" id="fb" style="--fx:pop;--d:.35s"><div class="fb-book cf" id="fbBook">
+    <div class="fb-page l"><img alt="" draggable="false"><i class="cast"></i></div><div class="fb-page r"><img alt="" draggable="false"><i class="cast"></i></div>
+  </div></div>
+  <div class="fbbar in" style="--d:.55s">
+    <button data-flip="-1" aria-label="আগের পাতা"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="fbtrack" id="fbTrack"><div class="fbchap" id="fbChap"></div><input type="range" id="fbRange" min="0" value="0" step="1" aria-label="পাতা খুঁজে দেখো"><output class="fbtip" id="fbTip"></output></div>
+    <button data-flip="1" aria-label="পরের পাতা"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="fbinfo" id="fbInfo"></span>
+  </div>
+</section>
+
+<!-- 8 gifts -->
+<section class="scene" data-id="gifts">
   <header class="head"><span class="kick in">গিফট</span><h2 class="in" style="--fx:wipe;--d:.15s">সাথে কী কী গিফট?</h2><svg class="scrib" viewBox="0 0 330 22"><path d="M6 14C90 4 210 4 324 10"/></svg></header>
   <div class="spot in" style="left:36px;--fx:drop;--d:.35s"><div class="halo"></div><div class="obj"><img class="spin3d" data-a="bag" alt="ব্যাগ"></div><div class="plinth"></div><b>FT ব্যাগ</b></div>
   <div class="spot in" style="left:344px;--fx:drop;--d:.55s"><div class="halo"></div><div class="obj"><img class="spin3d" style="animation-delay:-1.4s" data-a="tee" alt="টি-শার্ট"></div><div class="plinth"></div><b>FT টি-শার্ট</b></div>
@@ -281,16 +383,24 @@ canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px
   <div class="spot in" style="left:1268px;--fx:drop;--d:1.15s"><div class="halo"></div><div class="obj"><canvas class="mug" width="1100" height="1000" style="width:290px" aria-label="মগ"></canvas></div><div class="plinth"></div><b>FT মগ</b></div>
 </section>
 
-<!-- 7 builder -->
-<section class="scene">
-  <header class="head tight"><span class="kick in">ফি ও গিফট</span><h2 class="in" style="--fx:wipe;--d:.15s">তোমার কোর্স, তোমার গিফট</h2></header>
+<!-- 9 builder, Class 10 -->
+<section class="scene" data-id="fee10">
+  <header class="head tight"><span class="kick in">ফি ও গিফট · SSC'28</span><h2 class="in" style="--fx:wipe;--d:.15s">দশম শ্রেণির কোর্স ও গিফট</h2></header>
   <div class="seg in" style="--d:.3s"><button data-p="0">প্ল্যান A · শুধুমাত্র কোর্স</button><button data-p="1">প্ল্যান B · বই সহ</button></div>
-  <div class="list in" id="list" style="--d:.4s"></div>
-  <div class="desk in" style="--d:.5s"><div class="price" id="price"></div><div class="pname" id="pname"></div><div class="items" id="items"></div></div>
+  <div class="list in" style="--d:.4s"></div>
+  <div class="desk in" style="--d:.5s"><div class="price"></div><div class="pname"></div><div class="items"></div></div>
 </section>
 
-<!-- 8 finale -->
-<section class="scene">
+<!-- 10 builder, Class 9 -->
+<section class="scene" data-id="fee9">
+  <header class="head tight"><span class="kick in">ফি ও গিফট · SSC'29</span><h2 class="in" style="--fx:wipe;--d:.15s">নবম শ্রেণির কোর্স ও গিফট</h2></header>
+  <div class="seg in" style="--d:.3s"><button data-p="0">প্ল্যান A · শুধুমাত্র কোর্স</button><button data-p="1">প্ল্যান B · বই সহ</button></div>
+  <div class="list in" style="--d:.4s"></div>
+  <div class="desk in" style="--d:.5s"><div class="price"></div><div class="pname"></div><div class="items"></div></div>
+</section>
+
+<!-- 11 finale -->
+<section class="scene" data-id="end">
   <img class="teacher in" data-a="teacher" alt="উপস্থাপক শিক্ষক" style="right:20px;top:200px;height:700px;--fx:slideL;--d:.3s">
   <header style="left:110px;top:112px"><span class="kick in">ভর্তি চলছে · SSC'28 ও SSC'29</span><h2 class="in" style="font-size:84px;margin-top:14px;--fx:wipe;--d:.2s">তাহলে দেখা হচ্ছে <span style="color:var(--y)">ক্লাসে!</span></h2></header>
   <a class="cta in" style="top:270px;--fx:pop;--d:.8s" href="https://wa.me/8801601929244" target="_blank" rel="noopener"><img data-a="cta_wa" alt="যেকোনো সমস্যায় 01601929244"></a>
@@ -310,6 +420,7 @@ canvas.mug{display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 20px
 const A=__ASSETS__;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const stage=$('#stage'),world=$('#world'),scenes=$$('.scene');
+const SC=Object.fromEntries(scenes.map((s,i)=>[s.dataset.id,i])); // scene index by data-id
 const fit=()=>{const k=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform='scale('+k+') translate(-50%,-50%)'};
 addEventListener('resize',fit);fit();
 
@@ -343,7 +454,7 @@ const DAYS=['শনি','রবি','সোম','মঙ্গল','বুধ','�
 const CLS={P:['pcb','পিসিবি'],M:['math','গণিত'],E:['eng','ইংরেজি'],B:['bn','বাংলা ও<br>বিজিএস'],'-':['none','']};
 const ROUTINE=[
   {rows:[['সকালের ব্যাচ','৯:৩০ - ১১:০০ সকাল','PMPMPM'],['দিনের ব্যাচ','৩:৩০ - ৫:০০ বিকাল','BPEPEP'],['দিনের ব্যাচ','৫:০০ - ৬:৩০ বিকাল','-MBMBM']],h:128,note:'দুইটি ব্যাচ: সকাল অথবা দিন'},
-  {rows:[['সকালের ব্যাচ','৮:০০ - ৯:৩০ সকাল',' M M M'],['সকালের ব্যাচ','৯:৩০ - ১১:০০ সকাল',' P P P'],['দিনের ব্যাচ','৩:৩০ - ৫:০০ বিকাল','P P P '],['দিনের ব্যাচ','৫:০০ - ৬:৩০ বিকাল','M M M ']],h:92,note:'সকালের ব্যাচ: রবি, মঙ্গল, বৃহস্পতি  ·  দিনের ব্যাচ: শনি, সোম, বুধ'}];
+  {rows:[['সকালের ব্যাচ','৮:০০ - ৯:৩০ সকাল',' M M M'],['সকালের ব্যাচ','৯:৩০ - ১১:০০ সকাল',' P P P'],['দিনের ব্যাচ','৩:৩০ - ৫:০০ বিকাল','P PEPE'],['দিনের ব্যাচ','৫:০০ - ৬:৩০ বিকাল','M M M ']],h:92,note:'সকালের ব্যাচ: রবি, মঙ্গল, বৃহস্পতি  ·  দিনের ব্যাচ: শনি, সোম, বুধ  ·  ইংরেজি: মঙ্গল, বৃহস্পতি'}];
 let year=-1;
 function routine(y){
   year=y;const r=ROUTINE[y];
@@ -354,29 +465,153 @@ function routine(y){
   $$('.tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.year===y));
 }
 
+/* ---------- timeline months: Jan to Nov, 72px apart under the axis ---------- */
+$('#tlMonths').outerHTML=['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে'].map((m,i)=>`<span class="tl-m in" style="left:${470+i*72}px;--d:${(.9+i*.08).toFixed(2)}s">${m}</span>`).join('');
+
 /* ---------- fee and gift builder ---------- */
-const SUBJ=['ইংরেজি','পদার্থ, রসায়ন, জীববিজ্ঞান','গণিত','বাংলা ও বিজিএস','ফুল কম্বো'];
-const FEES=[['১৫০০','৩৫০০','২০০০','২৫০০','৯৫০০'],['৩০০০','৫০০০','৩৫০০','৪০০০','১১,০০০']];
-const GIFTS=[['tee'],['bag','tee'],['tee'],['tee','notebook'],['bag','tee','notebook','pen','mug']];
+// one page per class; fees[plan][subject], plan 0 = course only, 1 = with books; the last subject is the full combo
+const FEE=[
+  {scene:'fee10',subj:['ইংরেজি','পদার্থ, রসায়ন, জীববিজ্ঞান','গণিত','বাংলা ও বিজিএস','ফুল কম্বো'],
+   fees:[['১৫০০','৩৫০০','২০০০','২৫০০','৯৫০০'],['৩০০০','৫০০০','৩৫০০','৪০০০','১১,০০০']],
+   gifts:[['tee'],['bag','tee'],['tee'],['tee','notebook'],['bag','tee','notebook','pen','mug']]},
+  {scene:'fee9',subj:['ইংরেজি','পদার্থ, রসায়ন, জীববিজ্ঞান','গণিত','ফুল কম্বো'],
+   fees:[['১৫০০','৩৫০০','২০০০','৭০০০'],['৩০০০','৫০০০','৩৫০০','৮৫০০']],
+   gifts:[['tee'],['bag','tee'],['tee'],['bag','tee','pen','mug']]}];
+const feeClass=i=>FEE.findIndex(f=>SC[f.scene]===i); // -1 off the fee pages
 const GNAME={bag:'ব্যাগ',tee:'টি-শার্ট',notebook:'নোটবুক',pen:'পেন',mug:'মগ'};
 let plan=-1,sub=-1;
-$('#list').innerHTML=SUBJ.map((s,i)=>`<button data-s="${i}"><span>${s}</span><span class="odo-slot"></span></button>`).join('');
-function build(p,s){
+FEE.forEach(f=>{const l=$('.list',scenes[SC[f.scene]]);l.dataset.n=f.subj.length;l.innerHTML=f.subj.map((s,i)=>`<button data-s="${i}"><span>${s}</span><span class="odo-slot"></span></button>`).join('')});
+function build(c,p,s){
+  const r=scenes[SC[FEE[c].scene]],{subj:SUBJ,fees:FEES,gifts:GIFTS}=FEE[c],COMBO=SUBJ.length-1;
   const planChanged=p!==plan,changed=planChanged||s!==sub;plan=p;sub=s;
-  $$('.seg button').forEach(b=>b.classList.toggle('on',+b.dataset.p===p));
-  $$('#list button').forEach((b,i)=>{b.classList.toggle('on',i===s);odo($('.odo-slot',b),FEES[p][i],.1+i*.05)});
-  odo($('#price'),FEES[p][s]+'/-',.15);
+  $$('.seg button',r).forEach(b=>b.classList.toggle('on',+b.dataset.p===p));
+  $$('.list button',r).forEach((b,i)=>{b.classList.toggle('on',i===s);odo($('.odo-slot',b),FEES[p][i],.1+i*.05)});
+  odo($('.price',r),FEES[p][s]+'/-',.15);
   if(!changed)return;
-  $('#pname').textContent=SUBJ[s]+' · '+(p?'বই সহ কোর্স ফি':'কোর্স ফি')+(s===4?' · সব বিষয়':'');
-  const list=GIFTS[s].slice();if(p&&s!==4)list.push('freepen');
+  $('.pname',r).textContent=SUBJ[s]+' · '+(p?'বই সহ কোর্স ফি':'কোর্স ফি')+(s===COMBO?' · সব বিষয়':'');
+  const list=GIFTS[s].filter(g=>p||g!=='pen');if(p&&s!==COMBO)list.push('freepen'); // the pen comes only with books
   let h='';
-  if(p){h+='<div class="shelfrow">'+(s===1||s===4?book('phy',118,-2)+book('front',128,0)+book('bio',118,-4):'<div class="tagbook">বই অন্তর্ভুক্ত</div>')+'</div>'}
+  if(p){h+='<div class="shelfrow">'+(s===1||s===COMBO?book('phy',118,-2)+book('front',128,0)+book('bio',118,-4):'<div class="tagbook">বই অন্তর্ভুক্ত</div>')+'</div>'}
   h+=list.map((g,i)=>{const n=g==='freepen'?'pen':g,d=(.2+i*.13).toFixed(2);
     const pic=n==='mug'?'<canvas class="mug mini" width="1100" height="1000" aria-label="মগ"></canvas>':`<img data-a="${n}" alt="${GNAME[n]}" style="${n==='pen'?'transform:rotate(-38deg);max-width:165px':''}">`;
-    const label=g==='freepen'?'<em>বই কেনার গিফট:</em> পেন':(s===4?'FT ':'১টি ')+GNAME[n];
+    const label=g==='freepen'?'<em>বই কেনার গিফট:</em> পেন':(s===COMBO?'FT ':'১টি ')+GNAME[n];
     return `<div class="item" style="--d:${d}s"><div class="pic">${pic}</div><span>${label}</span></div>`}).join('');
-  $('#items').innerHTML=h;fill($('#items'));
+  $('.items',r).innerHTML=h;fill($('.items',r));
 }
+
+/* ---------- flip book ----------
+   Faces run front cover, inside cover, pages…, inside back cover, back cover; leaf i carries faces 2i and 2i+1.
+   Spread s shows face 2s-1 on the left and 2s on the right; spread 0 is the closed front, LAST the closed back. */
+const BOOK=__BOOK__,FACES=BOOK.faces,LAST=FACES.length/2;
+const fbBook=$('#fbBook'),[fbL,fbR]=$$('.fb-page',fbBook),fbRange=$('#fbRange'),fbTip=$('#fbTip'),fbInfo=$('#fbInfo');
+const bn=n=>String(n).replace(/\d/g,d=>BN[d]);
+const fbSpreadOf=p=>Math.floor(p/2)+1;
+const fbReduced=matchMedia('(prefers-reduced-motion: reduce)');
+const fbCache=new Map();
+let fbS=0,fbLeaves=[];
+fbRange.max=LAST;
+$('#fbChap').innerHTML=BOOK.chapters.map(c=>`<i style="left:${(fbSpreadOf(c.page)/LAST*100).toFixed(2)}%"></i>`).join('');
+const fbPage=f=>f>=2&&f<2+BOOK.pages?f-1:0;
+function fbLabel(s){
+  if(s===0)return['প্রচ্ছদ',''];
+  if(s===LAST)return['পেছনের প্রচ্ছদ',''];
+  const ps=[fbPage(2*s-1),fbPage(2*s)].filter(Boolean);
+  if(!ps.length)return['শেষ পাতা',''];
+  const ch=BOOK.chapters.filter(c=>c.page<=ps.at(-1)).pop();
+  return['পৃষ্ঠা '+ps.map(bn).join('–'),s===1?'ভূমিকা':ch?ch.title:''];
+}
+function fbSet(el,f){
+  const has=f>=0&&f<FACES.length,img=el.firstElementChild,src=has&&FACES[f];
+  el.classList.toggle('empty',!has);
+  if(src){if(img.getAttribute('src')!==src)img.src=src;img.hidden=false}else{img.removeAttribute('src');img.hidden=true}
+  if(!has)return;
+  // the sheets under this one show as a stepped edge on the outside
+  const side=el===fbL?-1:1,left=el===fbL?(f+1)/2:LAST-f/2,n=1+Math.round(left/LAST*9),sh=[];
+  for(let i=1;i<=n;i++)sh.push(`${side*i}px ${(i*.55).toFixed(2)}px 0 ${i%2?'#f2ecdf':'#c6bdab'}`);
+  sh.push('0 30px 40px -14px rgba(0,0,0,.65)');
+  el.style.boxShadow=sh.join(',');
+}
+// while the slider is dragged the thumb leads (fbTarget) and the book turns pages to catch up
+let fbTarget=null,fbTimer=0,fbDragging=false;
+function fbUI(){
+  fbBook.classList.toggle('cf',fbS===0);fbBook.classList.toggle('cb',fbS===LAST);
+  const v=fbTarget??fbS;
+  // the slide's step follows the book (closed / open), so after opening it by hand one Next moves on
+  if(cur===SC.book&&STEPS[step][1]!==+!!fbS){step=STEPS.findIndex(x=>x[0]===SC.book&&x[1]===+!!fbS);history.replaceState(null,'','#'+(step+1))}
+  if(fbTarget===null&&!fbDragging)fbRange.value=fbS; // writing it mid-drag would drop the user's drag
+  fbRange.style.setProperty('--p',v/LAST*100+'%');$('#fbTrack').style.setProperty('--f',v/LAST);
+  const [label,ch]=fbLabel(v);
+  fbInfo.textContent=label+(v&&v<LAST&&label.startsWith('পৃষ্ঠা')?' / '+bn(BOOK.pages):'');
+  fbTip.innerHTML=label+'<small></small>';fbTip.lastChild.textContent=ch;
+  for(const c of new Set([fbS,v]))for(let f=2*c-6;f<=2*c+7;f++)if(FACES[f]&&!fbCache.has(f)){
+    const im=new Image();im.src=FACES[f];im.decode().catch(()=>{});fbCache.set(f,im);
+    if(fbCache.size>80)fbCache.delete(fbCache.keys().next().value);
+  }
+}
+function fbFinish(){fbLeaves.slice().forEach(r=>{r.anims.forEach(a=>a.cancel());r.done()})}
+function fbStopChase(){clearInterval(fbTimer);fbTimer=0;fbTarget=null}
+function fbShow(s){fbStopChase();fbFinish();fbS=s;fbSet(fbL,2*s-1);fbSet(fbR,2*s);fbUI()}
+function fbChase(){
+  const d=fbTarget-fbS;
+  if(!d){fbStopChase();fbUI();return}
+  // one leaf every 60ms; a long way off, each leaf skips pages so the book keeps up with the thumb
+  fbFlip(Math.sign(d)*Math.max(1,Math.ceil(Math.abs(d)/3)),460);
+}
+// turn from the current spread to the one `delta` spreads away with a single leaf
+function fbFlip(delta,duration=950){
+  const s=fbS,t=Math.max(0,Math.min(LAST,s+delta)),dir=Math.sign(t-s);if(!dir)return;
+  if(fbLeaves.some(r=>r.dir!==dir))fbFinish();
+  fbS=t;fbUI();
+  // forward: the current right page lifts and shows the new left page on its back; backward: the reverse
+  const [front,back]=dir>0?[2*s,2*t-1]:[2*t,2*s-1],leaf=document.createElement('div');
+  leaf.className='fb-leaf';
+  leaf.innerHTML='<div class="front"><img alt=""><i class="sh"></i></div><div class="back"><img alt=""><i class="sh"></i></div>';
+  $$('img',leaf).forEach((img,k)=>{const src=FACES[k?back:front];if(src)img.src=src;else img.hidden=true});
+  fbBook.append(leaf);
+  if(dir>0)fbSet(fbR,2*t);else fbSet(fbL,2*t-1);
+  const o={duration:fbReduced.matches?1:duration,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'};
+  const z=`translateZ(${1+fbLeaves.length*.2}px)`,[a,b]=dir>0?[0,-180]:[-180,0];
+  const [shF,shB]=$$('.sh',leaf),under=$('.cast',dir>0?fbR:fbL),land=$('.cast',dir>0?fbL:fbR);
+  const anims=[
+    leaf.animate([{transform:`${z} rotateY(${a}deg)`},{transform:`${z} rotateY(${b}deg)`}],o),
+    shF.animate({opacity:dir>0?[0,.9,1]:[1,.9,0]},o),shB.animate({opacity:dir>0?[1,.9,0]:[0,.9,1]},o),
+    under.animate({opacity:[0,.9,0],offset:[0,.35,1]},o),land.animate({opacity:[0,0,.7,0],offset:[0,.5,.85,1]},o)];
+  const r={dir,anims,done(){
+    if(!leaf.isConnected)return;
+    if(dir>0)fbSet(fbL,back);else fbSet(fbR,front);
+    leaf.remove();fbLeaves=fbLeaves.filter(x=>x!==r);
+  }};
+  anims[0].onfinish=()=>{anims.forEach(x=>x.cancel());r.done()};
+  fbLeaves.push(r);
+}
+const fbTurn=dir=>{fbStopChase();fbFlip(dir)};
+const fbGo=t=>Math.abs(t-fbS)===1?fbTurn(t-fbS):fbShow(t);
+// click the right half to turn forward, the left half to turn back; or drag the page across
+let fbDown=null,fbGesture=-1e9; // when a press on the pages last ended: its click (wherever it lands) is not a click beside the book
+fbBook.addEventListener('pointerdown',e=>{
+  fbDown={x:e.clientX,id:e.pointerId};
+  // keep the release on the page, so a drag that ends off the book doesn't count as a click beside it
+  e.target.closest('.fb-page').setPointerCapture(e.pointerId);
+});
+fbBook.addEventListener('pointercancel',()=>fbDown=null);
+fbBook.addEventListener('pointerup',e=>{
+  if(fbDown?.id!==e.pointerId)return;
+  const dx=e.clientX-fbDown.x,box=fbBook.getBoundingClientRect();fbDown=null;fbGesture=performance.now();
+  if(Math.abs(dx)>30)return fbTurn(dx<0?1:-1);
+  fbTurn(fbS===0?1:fbS===LAST?-1:e.clientX>box.left+box.width/2?1:-1);
+});
+fbRange.addEventListener('input',()=>{
+  if(fbReduced.matches)return fbShow(+fbRange.value);
+  fbTarget=+fbRange.value;fbUI();
+  if(!fbTimer){fbChase();fbTimer=setInterval(fbChase,60)}
+});
+fbRange.addEventListener('pointerdown',()=>{fbDragging=true;$('#fbTrack').classList.add('drag')});
+for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>{
+  if(!fbDragging)return;
+  fbDragging=false;$('#fbTrack').classList.remove('drag');
+  if(fbTarget===null)fbRange.value=fbS;
+});
+fbShow(0);
 
 /* ---------- mug: lit cylinder, logo on both sides, draggable ---------- */
 const logo=new Image();logo.src=A.logo;
@@ -412,23 +647,26 @@ addEventListener('pointerup',()=>mugState.drag=null);
 
 /* ---------- steps ---------- */
 const STEPS=[
-  [0,0],[1,0],[2,0],[2,1],[2,2],[3,0],[3,1],[4,0],[5,0],[6,0],
-  ...[0,1,2,3,4].map(s=>[7,s]),...[0,1,2,3,4].map(s=>[7,5+s]),[8,0]];
-const LABELS=['শুরু','ঠিকানা','ক্লাসরুম','রুটিন','ভর্তি','প্ল্যান','গিফট','ফি ও গিফট','যোগাযোগ'];
+  [SC.hero,0],[SC.where,0],[SC.class,0],[SC.class,1],[SC.class,2],[SC.class,3],[SC.routine,0],[SC.routine,1],[SC.timeline,0],
+  [SC.admit,0],[SC.plans,0],[SC.book,0],[SC.book,1],[SC.gifts,0],
+  ...FEE.flatMap(f=>Array.from({length:2*f.subj.length},(_,k)=>[SC[f.scene],k])),[SC.end,0]];
+const LABELS=['শুরু','ঠিকানা','ক্লাসরুম','রুটিন','টাইমলাইন','ভর্তি','প্ল্যান','বই','গিফট','ফি · দশম','ফি · নবম','যোগাযোগ'];
 const ICON=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 $('#nav').innerHTML=`<button data-step="-1" aria-label="পেছনে">${ICON('M15 5l-7 7 7 7')}</button>`+LABELS.map((l,i)=>`<button data-go="${i}">${l}</button>`).join('')+`<button data-step="1" aria-label="সামনে">${ICON('M9 5l7 7-7 7')}</button><button data-full aria-label="ফুল স্ক্রিন">${ICON('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button data-pen aria-label="হাইলাইটার" title="হাইলাইটার" aria-pressed="false">${ICON('M3 17v4h4L20 8l-4-4L3 17zM14 6l4 4M11 21h10')}</button>`;
 var cur=-1,step=0,camera,leave;
 
 function apply(scene,k){
-  if(scene===2)$$('.polaroid',scenes[2]).forEach((p,i)=>p.classList.toggle('zoom',k===i+1));
-  if(scene===3&&k!==year)routine(k);
-  if(scene===7)build(k/5|0,k%5);
+  if(scene===SC.class)$$('.polaroid',scenes[scene]).forEach((p,i)=>p.classList.toggle('zoom',k===i+1));
+  if(scene===SC.routine&&k!==year)routine(k);
+  if(scene===SC.book){if(k===0)fbGo(0);else if(fbS===0)fbTurn(1)} // the remote opens the book, then moves on
+  const fc=feeClass(scene);if(fc>=0){const n=FEE[fc].subj.length;build(fc,k/n|0,k%n)}
 }
 function enter(i){
   const s=scenes[i];s.classList.remove('live');void s.offsetWidth;s.classList.add('live');
-  if(i===3)year=-1;
-  if(i===4){odoReset($('#admit'));requestAnimationFrame(()=>odo($('#admit'),'৩০০০/-',.7))}
-  if(i===7){plan=sub=-1;odoReset($('#price'));$$('#list .odo-slot').forEach(odoReset)}
+  if(i===SC.routine)year=-1;
+  if(i===SC.admit){odoReset($('#admit'));requestAnimationFrame(()=>odo($('#admit'),'৩০০০/-',.7))}
+  if(i===SC.book)fbShow(0);
+  if(feeClass(i)>=0){plan=sub=-1;odoReset($('.price',s));$$('.list .odo-slot',s).forEach(odoReset)}
 }
 /* transition: the next screen opens in a circle from the tap, edged by a yellow ring; the old one sinks back.
    The ring and the opening are drawn in the same frame, and there is never a solid yellow layer to flash. */
@@ -467,8 +705,8 @@ function goScene(i){
   const from=cur;cur=i;
   scenes.forEach((s,j)=>{if(j!==i&&j!==from)s.classList.remove('live')});
   enter(i);transition(from,i);
-  $('#loc').classList.toggle('hide',i===0||i===1||i===8);
-  $('#brand').classList.toggle('hide',i===0);
+  $('#loc').classList.toggle('hide',i===SC.hero||i===SC.where||i===SC.end);
+  $('#brand').classList.toggle('hide',i===SC.hero);
   $$('#nav [data-go]').forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('done',j<i)});
   return true;
 }
@@ -552,7 +790,7 @@ let x0=null,swiped=false;
 stage.addEventListener('pointerdown',e=>{
   if(e.target!==highlighter&&e.pointerId===penPointerId)penPointerId=null;
 });
-stage.addEventListener('touchstart',e=>{x0=e.target.matches('canvas.mug,#highlighter')?null:e.touches[0].clientX;swiped=false},{passive:true});
+stage.addEventListener('touchstart',e=>{x0=e.target.closest('canvas.mug,#highlighter,.fb-page,.fbbar>*')?null:e.touches[0].clientX;swiped=false},{passive:true});
 stage.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50){swiped=true;origin=null;go(step+(d<0?1:-1))}});
 stage.addEventListener('click',e=>{
   if(e.target===highlighter||e.pointerId===penPointerId)return;
@@ -565,13 +803,16 @@ stage.addEventListener('click',e=>{
   if(el('[data-full]'))return fullscreen();
   if(el('[data-go]'))return goTo(+el('[data-go]').dataset.go);
   if(el('#nav'))return;
-  if(el('[data-year]'))return goTo(3,+el('[data-year]').dataset.year);
-  if(el('[data-plan]'))return goTo(7,+el('[data-plan]').dataset.plan*5);
-  if(el('.seg [data-p]'))return goTo(7,+el('[data-p]').dataset.p*5+Math.max(sub,0));
-  if(el('[data-s]'))return goTo(7,Math.max(plan,0)*5+ +el('[data-s]').dataset.s);
-  if(el('.polaroid')){const i=$$('.polaroid').indexOf(el('.polaroid'));return goTo(2,STEPS[step][1]===i+1?0:i+1)}
+  if(el('[data-year]'))return goTo(SC.routine,+el('[data-year]').dataset.year);
+  if(el('[data-flip]'))return fbTurn(+el('[data-flip]').dataset.flip);
+  if(el('.fb-page,.fbbar>*')||performance.now()-fbGesture<400)return; // the pages and the slider controls handle their own input
+  if(el('[data-plan]'))return goTo(SC.fee10,+el('[data-plan]').dataset.plan*FEE[0].subj.length); // the plan cards open the Class 10 page
+  const fn=FEE[feeClass(cur)]?.subj.length;
+  if(fn&&el('.seg [data-p]'))return goTo(cur,+el('[data-p]').dataset.p*fn+Math.max(sub,0));
+  if(fn&&el('[data-s]'))return goTo(cur,Math.max(plan,0)*fn+ +el('[data-s]').dataset.s);
+  if(el('.polaroid')){const i=$$('.polaroid').indexOf(el('.polaroid'));return goTo(SC.class,STEPS[step][1]===i+1?0:i+1)}
   if(el('.spot')){const s=el('.spot'),on=s.classList.contains('big1');$$('.spot').forEach(x=>x.classList.remove('big1'));if(!on)s.classList.add('big1');return}
-  if(el('#loc'))return goTo(1);
+  if(el('#loc'))return goTo(SC.where);
   const r=stage.getBoundingClientRect();go(e.clientX<r.left+r.width*.18?step-1:step+1);
 });
 addEventListener('pointermove',e=>{
