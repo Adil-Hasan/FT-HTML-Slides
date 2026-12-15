@@ -9,7 +9,6 @@ h.drawImage(mark, 10, 10, 340, 340);
 h.fillStyle = '#2e8fd6'; h.fillRect(395, 30, 10, 300);
 h.drawImage(word, 450, 40, 280 * word.width / word.height, 280);
 await sharp(hl.toBuffer('image/png')).trim().png().toFile('work/hlogo.png');
-const logo = await loadImage(fs.readFileSync('work/hlogo.png'));
 
 // notebook: straighten the cover from the photo, then add the coil
 const src = await sharp('work/nb_src.jpg').rotate().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -36,25 +35,8 @@ for (let y = 60; y < 1440; y += 56) {
 }
 fs.writeFileSync('work/gift_notebook.png', n.toBuffer('image/png'));
 
-// generic click pen carrying the horizontal logo
-const pc = createCanvas(1800, 220), p = pc.getContext('2d');
-const cyl = stops => { const s = p.createLinearGradient(0, 60, 0, 170); stops.forEach(([o, c]) => s.addColorStop(o, c)); return s; };
-const white = cyl([[0, '#c9d0d6'], [.28, '#ffffff'], [.7, '#eef1f3'], [1, '#9aa3ab']]);
-const blue = cyl([[0, '#123a6b'], [.3, '#3d86d0'], [1, '#0d2a4f']]);
-const metal = cyl([[0, '#8d949b'], [.3, '#f4f6f8'], [1, '#666d73']]);
-const rr = (x, y, w, hh, r, f) => { p.fillStyle = f; p.beginPath(); p.roundRect(x, y, w, hh, r); p.fill(); };
-p.fillStyle = metal; p.beginPath(); p.moveTo(30, 115); p.lineTo(150, 82); p.lineTo(150, 148); p.fill();
-rr(10, 109, 40, 12, 6, '#1d2733');
-rr(148, 68, 90, 94, 8, metal);
-rr(232, 62, 340, 106, 16, blue);
-for (let x = 262; x < 545; x += 24) rr(x, 66, 7, 98, 3, 'rgba(255,255,255,.16)');
-rr(566, 62, 1050, 106, 10, white);
-rr(1610, 62, 100, 106, 14, blue);
-rr(1705, 82, 80, 66, 16, metal);
-rr(1240, 30, 420, 28, 14, blue); rr(1620, 36, 50, 44, 10, blue); rr(1240, 30, 40, 42, 14, blue);
-const lh = 74, lw = lh * logo.width / logo.height;
-p.drawImage(logo, 640 + (520 - lw) / 2, 78, lw, lh);
-fs.writeFileSync('work/gift_pen.png', pc.toBuffer('image/png'));
+// the real FT pen, cut out of its photo
+await import('./pen.mjs');
 
 await sharp({ create: { width: 1500, height: 900, channels: 3, background: '#1f5f47' } }).composite([
   { input: await sharp('work/gift_notebook.png').resize({ height: 640 }).toBuffer(), left: 30, top: 20 },
