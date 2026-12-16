@@ -8,7 +8,7 @@ const A={
  notebook:await webp('work/gift_notebook.png',{resize:{height:900}}),
  pen:await webp('work/gift_pen.png',{resize:{width:1400}}),
  class1:await webp('work/class1.png',{resize:{height:1600}},82),class2:await webp('work/class2.png',{resize:{height:1600}},82),class3:await webp('work/class3.png',{},82),
- cta_wa:uri(fs.readFileSync('work/m_image5.svg'),'image/svg+xml'),cta_web:uri(fs.readFileSync('work/m_image4.svg'),'image/svg+xml'),
+ cta_call:uri(fs.readFileSync('work/cta_call.svg'),'image/svg+xml'),cta_web:uri(fs.readFileSync('work/m_image4.svg'),'image/svg+xml'),
 };
 // horizontal logo for dark backgrounds is the same artwork (the mark carries its own white disc)
 const disc=Buffer.from('<svg width="360" height="360"><circle cx="180" cy="180" r="170" fill="#fff"/></svg>');
