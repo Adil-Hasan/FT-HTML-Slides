@@ -20,16 +20,20 @@ for(const n of ['front','phy','bio']){
  A['spine_'+n]=await webp(`work/s_${n}.png`,{resize:{height:800}});
 }
 // flip book (rendered by bookpages.mjs): covers, the pages, a blank page if needed so the back cover is a leaf's back
-const BK='work/book_chem/',info=JSON.parse(fs.readFileSync(BK+'chapters.json','utf8'));
-const face=f=>uri(fs.readFileSync(BK+f),'image/webp');
-const faces=[face('cover_front.webp'),face('cover_inside_front.webp')];
-for(let n=1;n<=info.pages;n++)faces.push(face(`p${String(n).padStart(3,'0')}.webp`));
-if(info.pages%2)faces.push(null);
-faces.push(face('cover_inside_back.webp'),face('cover_back.webp'));
+// flip books (rendered by bookpages.mjs); a cover face that wasn't rendered stays a blank page
+const BOOKS=['chem','bio'].map(id=>{
+  const BK=`work/book_${id}/`,info=JSON.parse(fs.readFileSync(BK+'book.json','utf8'));
+  const face=f=>fs.existsSync(BK+f)?uri(fs.readFileSync(BK+f),'image/webp'):null;
+  const faces=[face('cover_front.webp'),face('cover_inside_front.webp')];
+  for(let n=1;n<=info.pages;n++)faces.push(face(`p${String(n).padStart(3,'0')}.webp`));
+  if(info.pages%2)faces.push(null);
+  faces.push(face('cover_inside_back.webp'),face('cover_back.webp'));
+  return{...info,faces};
+});
 const F=process.env.LOCALAPPDATA+'/Microsoft/Windows/Fonts/';
 const font=n=>uri(fs.readFileSync(F+n),'font/ttf');
 const html=fs.readFileSync('web.html','utf8')
  .replace('__FONT_BI__',()=>font('Li Ador Noirrit Bold Italic.ttf')).replace('__FONT_B__',()=>font('Li Ador Noirrit Bold.ttf'))
- .replace('__BOARD__',()=>uri(fs.readFileSync('work/board.jpg'),'image/jpeg')).replace('__ASSETS__',()=>JSON.stringify(A)).replace('__BOOK__',()=>JSON.stringify({pages:info.pages,chapters:info.chapters,faces}));
+ .replace('__BOARD__',()=>uri(fs.readFileSync('work/board.jpg'),'image/jpeg')).replace('__ASSETS__',()=>JSON.stringify(A)).replace('__BOOKS__',()=>JSON.stringify(BOOKS));
 fs.writeFileSync(process.argv[2],html);
 console.log((html.length/1e6).toFixed(1)+' MB');
